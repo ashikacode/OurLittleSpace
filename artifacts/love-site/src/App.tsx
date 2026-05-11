@@ -757,9 +757,6 @@ export default function App() {
         </motion.div>
 
         <motion.div initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.6, ease: "easeOut" }} className="max-w-3xl space-y-6">
-          <motion.p initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6, duration: 1 }} style={{ ...HandwrittenFont, fontSize: "1.4rem" }} className="text-foreground/50 mb-2">
-            just for you
-          </motion.p>
           <h1 data-testid="hero-heading" style={{ ...HandwrittenFont, fontSize: "clamp(2.8rem, 8vw, 6rem)", lineHeight: 1.2 }} className="text-foreground">
             Ashu and Thomu's world
           </h1>
