@@ -1,6 +1,7 @@
-import React, { useState, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useState, useCallback, createContext, useContext, useEffect, useRef } from "react";
+import { motion, AnimatePresence, useInView } from "framer-motion";
 import { Toaster } from "@/components/ui/toaster";
+import { useToast } from "@/hooks/use-toast";
 
 import photo1 from "@assets/image_1778512778050.png";
 import photo2 from "@assets/image_1778512804201.png";
@@ -79,6 +80,263 @@ const DoodleSmallHeart = ({ size = 18, opacity = 0.5 }: { size?: number; opacity
     <path d="M9 15 C9 15 2 10 2 6 C2 3.5 3.8 2 6 2 C7.5 2 8.5 2.8 9 4 C9.5 2.8 10.5 2 12 2 C14.2 2 16 3.5 16 6 C16 10 9 15 9 15Z" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
   </svg>
 );
+
+/* ================================================================
+   GAME SYSTEM
+   ================================================================ */
+
+const TOTAL_COLLECTIBLES = 8;
+
+const LEVEL_CONFIG = [
+  { minXp: 0,   name: "Smitten" },
+  { minXp: 30,  name: "Head Over Heels" },
+  { minXp: 65,  name: "Hopelessly in Love" },
+  { minXp: 110, name: "Forever & Always 💚" },
+];
+
+const ACHIEVEMENT_CONFIG = [
+  { id: "arrived",   emoji: "💌", title: "You showed up!",        desc: "Welcome to our tiny world" },
+  { id: "meter",     emoji: "🎯", title: "Miss-o-meter checked",  desc: "How much do I miss you?" },
+  { id: "notes",     emoji: "📝", title: "Love note found",       desc: "You opened a reason ♡" },
+  { id: "gallery",   emoji: "📸", title: "Memory keeper",         desc: "Visited our photo album" },
+  { id: "plans",     emoji: "🗺️", title: "Future explorer",       desc: "Saw what's ahead for us" },
+  { id: "game",      emoji: "🎮", title: "Gamer heart",           desc: "Played our little game!" },
+  { id: "collector", emoji: "💎", title: "Heart collector!",      desc: "Found all hidden hearts!" },
+  { id: "ending",    emoji: "🌟", title: "Journey complete",      desc: "You reached the end ♡" },
+];
+
+interface GameCtx {
+  xp: number;
+  collected: Set<number>;
+  achievements: Set<string>;
+  collectHeart: (id: number) => void;
+  unlockAchievement: (id: string) => void;
+  addXP: (n: number) => void;
+}
+const GameContext = createContext<GameCtx>({
+  xp: 0, collected: new Set(), achievements: new Set(),
+  collectHeart: () => {}, unlockAchievement: () => {}, addXP: () => {},
+});
+
+const getLevel = (xp: number) => {
+  let idx = 0;
+  for (let i = 0; i < LEVEL_CONFIG.length; i++) {
+    if (xp >= LEVEL_CONFIG[i].minXp) idx = i;
+  }
+  return { ...LEVEL_CONFIG[idx], idx, nextXp: LEVEL_CONFIG[idx + 1]?.minXp ?? null };
+};
+
+/* ─── Game HUD ─── */
+const GameHUD = () => {
+  const { xp, collected, achievements } = useContext(GameContext);
+  const level = getLevel(xp);
+  const prevXp = LEVEL_CONFIG[level.idx].minXp;
+  const nextXp = level.nextXp ?? prevXp + 50;
+  const progress = Math.min(100, ((xp - prevXp) / (nextXp - prevXp)) * 100);
+  const [open, setOpen] = useState(true);
+
+  return (
+    <motion.div
+      initial={{ y: -80, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ delay: 3, duration: 0.7, ease: "easeOut" }}
+      className="fixed top-3 right-3 z-50 select-none"
+    >
+      <motion.div
+        onClick={() => setOpen(o => !o)}
+        whileHover={{ scale: 1.02 }}
+        whileTap={{ scale: 0.97 }}
+        className="cursor-pointer rounded-2xl overflow-hidden"
+        style={{
+          background: "rgba(246,255,248,0.9)",
+          backdropFilter: "blur(12px)",
+          border: "1.5px solid rgba(107,144,128,0.3)",
+          boxShadow: "0 4px 24px -6px rgba(107,144,128,0.28)",
+          minWidth: 168,
+        }}
+      >
+        <div className="flex items-center justify-between gap-2 px-3 py-2">
+          <span style={{ ...HandwrittenFont, fontSize: "1rem" }} className="text-foreground/80">
+            💚 {level.name}
+          </span>
+          <span style={{ fontFamily: "monospace", fontSize: "0.62rem" }} className="text-foreground/35">
+            {open ? "▲" : "▼"}
+          </span>
+        </div>
+        <AnimatePresence>
+          {open && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.22 }}
+              className="overflow-hidden"
+            >
+              <div className="px-3 pb-3 space-y-2">
+                <div>
+                  <div className="flex justify-between mb-1">
+                    <span style={{ fontFamily: "monospace", fontSize: "0.58rem" }} className="text-foreground/40">XP</span>
+                    <span style={{ fontFamily: "monospace", fontSize: "0.58rem" }} className="text-foreground/40">{xp}{level.nextXp ? `/${level.nextXp}` : ""}</span>
+                  </div>
+                  <div className="w-full h-1.5 rounded-full" style={{ background: "rgba(107,144,128,0.18)" }}>
+                    <motion.div
+                      className="h-full rounded-full"
+                      style={{ background: "linear-gradient(90deg, #6b9080, #a4c3b2)" }}
+                      animate={{ width: `${progress}%` }}
+                      transition={{ duration: 0.8, ease: "easeOut" }}
+                    />
+                  </div>
+                </div>
+                <div className="flex justify-between">
+                  <span style={{ fontFamily: "monospace", fontSize: "0.58rem" }} className="text-foreground/45">💎 hearts</span>
+                  <span style={{ fontFamily: "monospace", fontSize: "0.62rem", fontWeight: 600 }} className="text-foreground/65">{collected.size}/{TOTAL_COLLECTIBLES}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span style={{ fontFamily: "monospace", fontSize: "0.58rem" }} className="text-foreground/45">🏅 badges</span>
+                  <span style={{ fontFamily: "monospace", fontSize: "0.62rem", fontWeight: 600 }} className="text-foreground/65">{achievements.size}/{ACHIEVEMENT_CONFIG.length}</span>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.div>
+    </motion.div>
+  );
+};
+
+/* ─── Collectible heart ─── */
+const CollectibleHeart = ({ id, style }: { id: number; style: React.CSSProperties }) => {
+  const { collectHeart } = useContext(GameContext);
+  const [gone, setGone] = useState(false);
+  if (gone) return null;
+  return (
+    <motion.button
+      className="absolute cursor-pointer pointer-events-auto text-foreground z-30"
+      style={{ ...style, background: "none", border: "none", padding: 4 }}
+      animate={{ scale: [1, 1.3, 1], opacity: [0.5, 1, 0.5] }}
+      transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+      whileHover={{ scale: 1.7 }}
+      whileTap={{ scale: 0.6 }}
+      onClick={() => { setGone(true); collectHeart(id); }}
+      title="✨ You found a hidden heart!"
+    >
+      <DoodleSmallHeart size={26} opacity={0.9} />
+    </motion.button>
+  );
+};
+
+/* ─── Heart catch mini-game ─── */
+interface FallingHeart { id: number; x: number }
+const SCORE_MSGS = [
+  { min: 0,  max: 4,  msg: "You tried! 💚",         sub: "that's still love" },
+  { min: 5,  max: 9,  msg: "Not bad! 🌟",            sub: "my little heart-catcher" },
+  { min: 10, max: 14, msg: "Pretty good! 💪",        sub: "you've got quick hands" },
+  { min: 15, max: 999,msg: "You're incredible! 🏆",  sub: "just like always" },
+];
+
+const HeartCatchGame = () => {
+  const [phase, setPhase] = useState<"idle" | "playing" | "done">("idle");
+  const [score, setScore] = useState(0);
+  const [timeLeft, setTimeLeft] = useState(20);
+  const [hearts, setHearts] = useState<FallingHeart[]>([]);
+  const { addXP, unlockAchievement } = useContext(GameContext);
+  const nextId = useRef(0);
+
+  const start = () => { setPhase("playing"); setScore(0); setTimeLeft(20); setHearts([]); };
+
+  useEffect(() => {
+    if (phase !== "playing") return;
+    const t = setInterval(() => {
+      setHearts(h => [...h, { id: nextId.current++, x: Math.random() * 76 + 4 }]);
+    }, 750);
+    return () => clearInterval(t);
+  }, [phase]);
+
+  useEffect(() => {
+    if (phase !== "playing") return;
+    const t = setInterval(() => {
+      setTimeLeft(s => {
+        if (s <= 1) { setPhase("done"); return 0; }
+        return s - 1;
+      });
+    }, 1000);
+    return () => clearInterval(t);
+  }, [phase]);
+
+  useEffect(() => {
+    if (phase === "done") { addXP(score); unlockAchievement("game"); }
+  }, [phase]);
+
+  const catchHeart = (id: number) => {
+    setHearts(h => h.filter(heart => heart.id !== id));
+    setScore(s => s + 1);
+  };
+
+  const result = SCORE_MSGS.find(m => score >= m.min && score <= m.max)!;
+
+  return (
+    <div className="flex flex-col items-center gap-6 w-full">
+      <div className="text-center space-y-1">
+        <p style={{ ...HandwrittenFont, fontSize: "1.05rem" }} className="text-foreground/40">a little game, just for you</p>
+        <h3 className="font-serif text-2xl md:text-3xl text-foreground/85">Catch the Hearts</h3>
+        <p style={{ ...HandwrittenFont, fontSize: "1rem" }} className="text-foreground/50">tap them before they fall — 20 seconds!</p>
+      </div>
+
+      {phase === "idle" && (
+        <motion.button onClick={start} whileHover={{ scale: 1.06 }} whileTap={{ scale: 0.94 }}
+          className="px-8 py-3 rounded-full cursor-pointer"
+          style={{ background: "rgba(164,195,178,0.4)", border: "1.5px solid rgba(107,144,128,0.35)" }}
+        >
+          <span style={{ ...HandwrittenFont, fontSize: "1.4rem" }}>play ♡</span>
+        </motion.button>
+      )}
+
+      {phase === "playing" && (
+        <div className="w-full max-w-md">
+          <div className="flex justify-between items-center mb-3 px-1">
+            <span style={{ fontFamily: "monospace", fontSize: "0.78rem" }} className="text-foreground/60">❤️ caught: {score}</span>
+            <span style={{ fontFamily: "monospace", fontSize: "0.78rem" }} className={`font-bold ${timeLeft <= 5 ? "text-rose-400" : "text-foreground/60"}`}>⏱ {timeLeft}s</span>
+          </div>
+          <div className="relative w-full overflow-hidden rounded-2xl" style={{ height: 280, background: "rgba(204,227,222,0.22)", border: "1.5px dashed rgba(107,144,128,0.3)" }}>
+            <AnimatePresence>
+              {hearts.map(heart => (
+                <motion.button key={heart.id}
+                  className="absolute cursor-pointer text-foreground"
+                  style={{ left: `${heart.x}%`, top: -24, background: "none", border: "none", padding: 4, zIndex: 10 }}
+                  initial={{ y: 0 }} animate={{ y: 320 }} transition={{ duration: 3.8, ease: "linear" }}
+                  exit={{ scale: 2.2, opacity: 0, transition: { duration: 0.22 } }}
+                  onClick={() => catchHeart(heart.id)}
+                >
+                  <DoodleSmallHeart size={32} opacity={0.85} />
+                </motion.button>
+              ))}
+            </AnimatePresence>
+            <p style={{ ...HandwrittenFont, fontSize: "1.1rem" }} className="absolute inset-0 flex items-center justify-center text-foreground/12 pointer-events-none">tap the hearts!</p>
+          </div>
+        </div>
+      )}
+
+      {phase === "done" && result && (
+        <motion.div initial={{ opacity: 0, scale: 0.85, y: 16 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: 0.45, ease: "easeOut" }}
+          className="relative flex flex-col items-center gap-2 px-10 py-8 rounded-sm text-center"
+          style={{ background: "#f6fff8", border: "1px solid rgba(107,144,128,0.25)", boxShadow: "0 4px 20px -6px rgba(30,60,50,0.12)", minWidth: 220 }}
+        >
+          <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-10 h-5 rounded-sm opacity-50" style={{ background: "rgba(164,195,178,0.6)" }} />
+          <p style={{ fontFamily: "monospace", fontSize: "2.6rem" }} className="text-foreground font-bold leading-none">{score}</p>
+          <p style={{ ...HandwrittenFont, fontSize: "1.5rem" }} className="text-foreground/85">{result.msg}</p>
+          <p style={{ ...HandwrittenFont, fontSize: "0.95rem" }} className="text-foreground/45 italic">{result.sub}</p>
+          <p style={{ fontFamily: "monospace", fontSize: "0.65rem" }} className="text-foreground/30">+{score} xp earned</p>
+          <motion.button onClick={start} whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}
+            className="mt-2 px-6 py-2 rounded-full cursor-pointer"
+            style={{ background: "rgba(164,195,178,0.35)", border: "1px solid rgba(107,144,128,0.3)" }}
+          >
+            <span style={{ ...HandwrittenFont, fontSize: "1rem" }}>play again?</span>
+          </motion.button>
+        </motion.div>
+      )}
+    </div>
+  );
+};
 
 /* ---------- Sketch illustrations (hand-drawn SVG) ---------- */
 
@@ -527,6 +785,64 @@ const DreamCard = ({ doodle, text, delay }: { doodle: React.ReactNode; text: str
 /* ---------- Main app ---------- */
 
 export default function App() {
+  /* ── Game state ── */
+  const { toast } = useToast();
+  const [xp, setXp] = useState(0);
+  const [collected, setCollected] = useState<Set<number>>(new Set());
+  const [achievements, setAchievements] = useState<Set<string>>(new Set());
+
+  const addXP = useCallback((n: number) => setXp(x => x + n), []);
+
+  const unlockAchievement = useCallback((id: string) => {
+    setAchievements(prev => {
+      if (prev.has(id)) return prev;
+      const ach = ACHIEVEMENT_CONFIG.find(a => a.id === id);
+      if (ach) {
+        setXp(x => x + 10);
+        toast({ title: `${ach.emoji} Achievement unlocked!`, description: ach.title });
+      }
+      return new Set([...prev, id]);
+    });
+  }, [toast]);
+
+  const collectHeart = useCallback((id: number) => {
+    setCollected(prev => {
+      if (prev.has(id)) return prev;
+      const next = new Set([...prev, id]);
+      setXp(x => x + 5);
+      toast({ title: "💚 Hidden heart found!", description: `${next.size} of ${TOTAL_COLLECTIBLES} collected · +5 xp` });
+      return next;
+    });
+  }, [toast]);
+
+  useEffect(() => {
+    if (collected.size === TOTAL_COLLECTIBLES) unlockAchievement("collector");
+  }, [collected.size, unlockAchievement]);
+
+  useEffect(() => {
+    const t = setTimeout(() => unlockAchievement("arrived"), 2500);
+    return () => clearTimeout(t);
+  }, []);
+
+  const meterRef = useRef<HTMLElement>(null);
+  const notesRef = useRef<HTMLElement>(null);
+  const galleryRef = useRef<HTMLElement>(null);
+  const plansRef = useRef<HTMLElement>(null);
+  const gameRef = useRef<HTMLElement>(null);
+  const footerRef = useRef<HTMLElement>(null);
+
+  const meterInView  = useInView(meterRef,   { once: true, margin: "-80px" });
+  const notesInView  = useInView(notesRef,   { once: true, margin: "-80px" });
+  const galleryInView = useInView(galleryRef, { once: true, margin: "-80px" });
+  const plansInView  = useInView(plansRef,   { once: true, margin: "-80px" });
+  const footerInView = useInView(footerRef,  { once: true, margin: "-80px" });
+
+  useEffect(() => { if (meterInView)   unlockAchievement("meter");   }, [meterInView]);
+  useEffect(() => { if (notesInView)   unlockAchievement("notes");   }, [notesInView]);
+  useEffect(() => { if (galleryInView) unlockAchievement("gallery"); }, [galleryInView]);
+  useEffect(() => { if (plansInView)   unlockAchievement("plans");   }, [plansInView]);
+  useEffect(() => { if (footerInView)  unlockAchievement("ending");  }, [footerInView]);
+
   const notes = [
     { text: "The way you calm me down", color: "bg-[#cce3de]", rotation: -4 },
     { text: "How you still call to check on me", color: "bg-[#f6fff8]", rotation: 3 },
@@ -554,7 +870,9 @@ export default function App() {
   ];
 
   return (
+    <GameContext.Provider value={{ xp, collected, achievements, collectHeart, unlockAchievement, addXP }}>
     <div className="min-h-[100dvh] w-full bg-background overflow-x-hidden" style={{ color: "hsl(var(--foreground))" }}>
+      <GameHUD />
 
       {/* Drifting background particles */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
@@ -619,6 +937,8 @@ export default function App() {
 
       {/* ── HERO ─────────────────────────────── */}
       <section className="relative min-h-[100dvh] flex flex-col items-center justify-center px-6 sm:px-12 py-24 text-center z-10">
+        <CollectibleHeart id={0} style={{ top: "18%", right: "6%" }} />
+        <CollectibleHeart id={1} style={{ bottom: "28%", left: "7%" }} />
         <motion.div className="absolute top-16 left-8 sm:left-20 text-foreground" animate={{ rotate: [0, 8, -6, 0], y: [0, -6, 0] }} transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}>
           <DoodleSprig size={48} opacity={0.22} />
         </motion.div>
@@ -651,7 +971,8 @@ export default function App() {
       </section>
 
       {/* ── MISS-O-METER ─────────────────────── */}
-      <section className="relative py-20 px-6 z-10 flex justify-center overflow-visible">
+      <section ref={meterRef as React.RefObject<HTMLElement>} className="relative py-20 px-6 z-10 flex justify-center overflow-visible">
+        <CollectibleHeart id={2} style={{ top: "12%", left: "3%" }} />
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -668,7 +989,9 @@ export default function App() {
       </section>
 
       {/* ── REASONS I LOVE YOU ───────────────── */}
-      <section className="relative min-h-screen py-28 px-6 sm:px-12 z-10">
+      <section ref={notesRef as React.RefObject<HTMLElement>} className="relative min-h-screen py-28 px-6 sm:px-12 z-10">
+        <CollectibleHeart id={3} style={{ top: "8%", right: "4%" }} />
+        <CollectibleHeart id={4} style={{ bottom: "15%", left: "5%" }} />
         <div className="max-w-6xl mx-auto">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-80px" }} transition={{ duration: 1 }} className="text-center mb-20 relative">
             <div className="absolute -left-4 sm:left-8 top-0 text-foreground"><DoodleLeaf size={40} opacity={0.25} /></div>
@@ -693,7 +1016,8 @@ export default function App() {
       </section>
 
       {/* ── PHOTOS ───────────────────────────── */}
-      <section className="relative py-28 px-6 sm:px-12 z-10 overflow-hidden" style={{ background: "rgba(107,144,128,0.07)" }}>
+      <section ref={galleryRef as React.RefObject<HTMLElement>} className="relative py-28 px-6 sm:px-12 z-10 overflow-hidden" style={{ background: "rgba(107,144,128,0.07)" }}>
+        <CollectibleHeart id={5} style={{ top: "6%", right: "4%" }} />
         <div className="max-w-6xl mx-auto">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-80px" }} transition={{ duration: 1 }} className="text-center mb-16">
             <motion.div className="flex justify-center mb-4 text-foreground" animate={{ y: [0, -5, 0] }} transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}>
@@ -720,7 +1044,8 @@ export default function App() {
       </section>
 
       {/* ── THINGS WE'LL DO ───────────────────── */}
-      <section className="relative min-h-screen py-28 px-6 sm:px-12 z-10" style={{ background: "rgba(164,195,178,0.12)" }}>
+      <section ref={plansRef as React.RefObject<HTMLElement>} className="relative min-h-screen py-28 px-6 sm:px-12 z-10" style={{ background: "rgba(164,195,178,0.12)" }}>
+        <CollectibleHeart id={6} style={{ top: "32%", left: "3%" }} />
         <div className="max-w-2xl mx-auto">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-80px" }} transition={{ duration: 1 }} className="text-center mb-16">
             <motion.div className="flex justify-center mb-4 text-foreground" animate={{ rotate: [0, 10, -8, 0] }} transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}>
@@ -740,8 +1065,23 @@ export default function App() {
         </div>
       </section>
 
+      {/* ── MINI-GAME ─────────────────────────── */}
+      <section ref={gameRef as React.RefObject<HTMLElement>} className="relative py-20 px-6 z-10 flex justify-center" style={{ background: "rgba(204,227,222,0.15)" }}>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: 1 }}
+          className="w-full max-w-lg rounded-2xl px-8 py-12 text-center"
+          style={{ background: "rgba(246,255,248,0.7)", border: "1.5px dashed rgba(107,144,128,0.3)" }}
+        >
+          <HeartCatchGame />
+        </motion.div>
+      </section>
+
       {/* ── FOOTER ───────────────────────────── */}
-      <section className="relative h-[80vh] flex flex-col items-center justify-center px-6 text-center z-10">
+      <section ref={footerRef as React.RefObject<HTMLElement>} className="relative h-[80vh] flex flex-col items-center justify-center px-6 text-center z-10">
+        <CollectibleHeart id={7} style={{ top: "18%", right: "8%" }} />
         <div className="absolute top-12 left-10 text-foreground"><DoodleSprig size={44} opacity={0.18} /></div>
         <div className="absolute top-12 right-10 text-foreground"><DoodleSprig size={44} opacity={0.18} /></div>
 
@@ -759,5 +1099,6 @@ export default function App() {
 
       <Toaster />
     </div>
+    </GameContext.Provider>
   );
 }
