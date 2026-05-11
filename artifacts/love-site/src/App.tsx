@@ -83,75 +83,160 @@ const DoodleSmallHeart = ({ size = 18, opacity = 0.5 }: { size?: number; opacity
 /* ---------- Miss-O-Meter ---------- */
 
 const missResponses = [
-  "too much",
-  "illegal amounts",
-  "currently dramatic",
-  "crying in long distance",
-  "come back immediately",
+  { text: "too much", note: "always" },
+  { text: "illegal amounts", note: "someone call the authorities" },
+  { text: "currently dramatic", note: "very much so" },
+  { text: "crying in long distance", note: "it's a lot" },
+  { text: "come back immediately", note: "please and thank you" },
 ];
 
+const FloatingHeartBurst = ({ id }: { id: number }) => {
+  const x = (Math.random() - 0.5) * 160;
+  const y = -(Math.random() * 100 + 40);
+  const size = Math.random() * 10 + 8;
+  const delay = Math.random() * 0.3;
+  return (
+    <motion.div
+      key={id}
+      className="absolute left-1/2 top-1/2 pointer-events-none text-foreground"
+      style={{ translateX: "-50%", translateY: "-50%" }}
+      initial={{ opacity: 1, x: 0, y: 0, scale: 0.5 }}
+      animate={{ opacity: 0, x, y, scale: 1.2 }}
+      transition={{ duration: 1.1, delay, ease: "easeOut" }}
+    >
+      <DoodleSmallHeart size={size} opacity={0.6} />
+    </motion.div>
+  );
+};
+
 const MissOMeter = () => {
-  const [result, setResult] = useState<string | null>(null);
+  const [result, setResult] = useState<{ text: string; note: string } | null>(null);
   const [spinning, setSpinning] = useState(false);
+  const [burstKey, setBurstKey] = useState(0);
+  const [showBurst, setShowBurst] = useState(false);
 
   const generate = useCallback(() => {
     if (spinning) return;
     setSpinning(true);
     setResult(null);
+    setShowBurst(false);
     setTimeout(() => {
       const pick = missResponses[Math.floor(Math.random() * missResponses.length)];
       setResult(pick);
       setSpinning(false);
-    }, 600);
+      setShowBurst(true);
+      setBurstKey(k => k + 1);
+      setTimeout(() => setShowBurst(false), 1200);
+    }, 700);
   }, [spinning]);
 
   return (
-    <div className="flex flex-col items-center gap-6">
-      <p className="font-serif text-2xl md:text-3xl text-foreground/80 text-center">
-        How much does Ashu miss you today?
-      </p>
+    <div className="flex flex-col items-center gap-8 w-full">
 
-      <motion.button
-        data-testid="miss-o-meter-button"
-        onClick={generate}
-        whileHover={{ scale: 1.06 }}
-        whileTap={{ scale: 0.95 }}
-        className="relative px-8 py-3 rounded-full font-serif text-lg text-foreground/80 cursor-pointer select-none"
-        style={{
-          background: "rgba(164,195,178,0.25)",
-          border: "1.5px solid rgba(107,144,128,0.35)",
-          boxShadow: "0 2px 12px -4px rgba(30,60,50,0.12)",
-        }}
-      >
-        <span style={{ ...HandwrittenFont, fontSize: "1.3rem" }}>
-          {spinning ? "thinking..." : "find out"}
-        </span>
-      </motion.button>
+      {/* Header */}
+      <div className="text-center space-y-1">
+        <p style={{ ...HandwrittenFont, fontSize: "1.1rem" }} className="text-foreground/40 tracking-wide">
+          a very important question
+        </p>
+        <h3 className="font-serif text-2xl md:text-3xl text-foreground/85">
+          How much does Ashu miss you today?
+        </h3>
+      </div>
 
+      {/* Big heart button area */}
+      <div className="relative flex items-center justify-center">
+
+        {/* Heart burst particles */}
+        {showBurst && (
+          <div className="absolute inset-0 pointer-events-none">
+            {[...Array(8)].map((_, i) => (
+              <FloatingHeartBurst key={`${burstKey}-${i}`} id={i} />
+            ))}
+          </div>
+        )}
+
+        {/* The button itself — big wobbly heart shape */}
+        <motion.button
+          data-testid="miss-o-meter-button"
+          onClick={generate}
+          whileHover={{ scale: 1.08 }}
+          whileTap={{ scale: 0.92 }}
+          animate={spinning ? {
+            rotate: [0, -8, 8, -6, 6, 0],
+            transition: { duration: 0.6, ease: "easeInOut" }
+          } : {}}
+          className="relative flex flex-col items-center justify-center cursor-pointer select-none rounded-full"
+          style={{
+            width: 130,
+            height: 130,
+            background: "linear-gradient(135deg, rgba(164,195,178,0.4) 0%, rgba(204,227,222,0.5) 100%)",
+            border: "2px solid rgba(107,144,128,0.3)",
+            boxShadow: "0 8px 24px -6px rgba(107,144,128,0.25), inset 0 1px 0 rgba(255,255,255,0.6)",
+          }}
+        >
+          {/* Inner doodle heart */}
+          <motion.div
+            animate={!spinning ? { scale: [1, 1.12, 1], transition: { duration: 2, repeat: Infinity, ease: "easeInOut" } } : {}}
+          >
+            <svg width="48" height="44" viewBox="0 0 48 44" fill="none" style={{ opacity: 0.55 }}>
+              <path
+                d="M24 40 C24 40 4 28 4 16 C4 10 8 6 13 6 C17 6 21 8.5 24 13 C27 8.5 31 6 35 6 C40 6 44 10 44 16 C44 28 24 40 24 40Z"
+                stroke="hsl(var(--primary))"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                fill="rgba(107,144,128,0.15)"
+              />
+            </svg>
+          </motion.div>
+          <p style={{ ...HandwrittenFont, fontSize: "1rem", marginTop: 2 }} className="text-foreground/60">
+            {spinning ? "hmm..." : "tap me"}
+          </p>
+        </motion.button>
+      </div>
+
+      {/* Result reveal */}
       <AnimatePresence mode="wait">
         {result && !spinning && (
           <motion.div
-            key={result}
-            initial={{ opacity: 0, y: 12, scale: 0.9 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.9 }}
-            transition={{ duration: 0.4, ease: "easeOut" }}
-            className="flex flex-col items-center gap-2"
+            key={result.text}
+            initial={{ opacity: 0, y: 16, scale: 0.88, rotate: -1 }}
+            animate={{ opacity: 1, y: 0, scale: 1, rotate: 0 }}
+            exit={{ opacity: 0, y: -10, scale: 0.9 }}
+            transition={{ duration: 0.45, ease: "easeOut" }}
+            className="relative flex flex-col items-center gap-1 px-10 py-6 rounded-sm"
+            style={{
+              background: "#f6fff8",
+              border: "1px solid rgba(107,144,128,0.25)",
+              boxShadow: "0 4px 20px -6px rgba(30,60,50,0.12)",
+              minWidth: 220,
+            }}
           >
-            <p
-              style={{ ...HandwrittenFont, fontSize: "2.2rem" }}
-              className="text-foreground font-semibold text-center"
-            >
-              {result}
+            {/* tape */}
+            <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-10 h-5 rounded-sm opacity-50" style={{ background: "rgba(164,195,178,0.6)" }} />
+
+            <p style={{ ...HandwrittenFont, fontSize: "2rem" }} className="text-foreground font-semibold text-center leading-tight">
+              {result.text}
             </p>
-            <div className="flex gap-2 text-foreground">
-              <DoodleSmallHeart size={16} opacity={0.5} />
-              <DoodleSmallHeart size={12} opacity={0.35} />
-              <DoodleSmallHeart size={16} opacity={0.5} />
-            </div>
+            <p style={{ ...HandwrittenFont, fontSize: "1rem" }} className="text-foreground/45 italic">
+              ({result.note})
+            </p>
           </motion.div>
         )}
       </AnimatePresence>
+
+      {result && !spinning && (
+        <motion.button
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.5 }}
+          onClick={generate}
+          style={{ ...HandwrittenFont, fontSize: "1rem" }}
+          className="text-foreground/40 underline underline-offset-4 cursor-pointer hover:text-foreground/65 transition-colors"
+        >
+          ask again
+        </motion.button>
+      )}
     </div>
   );
 };
