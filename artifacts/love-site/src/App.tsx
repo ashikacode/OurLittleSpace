@@ -411,8 +411,8 @@ export default function App() {
             <motion.div className="flex justify-center mb-4 text-foreground" animate={{ y: [0, -5, 0] }} transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}>
               <DoodleHeart size={40} opacity={0.35} />
             </motion.div>
-            <h2 data-testid="photos-heading" className="text-4xl md:text-5xl font-serif text-foreground mb-3">Us</h2>
-            <p style={{ ...HandwrittenFont, fontSize: "1.3rem" }} className="text-foreground/55 italic">saved moments</p>
+            <h2 data-testid="photos-heading" className="text-4xl md:text-5xl font-serif text-foreground mb-3">Some of My Fav Moments of Us</h2>
+            <p style={{ ...HandwrittenFont, fontSize: "1.3rem" }} className="text-foreground/55 italic">the ones i keep coming back to</p>
             <div className="flex justify-center mt-4"><DoodleWave width={110} opacity={0.28} /></div>
           </motion.div>
 
