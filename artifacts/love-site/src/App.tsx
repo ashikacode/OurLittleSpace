@@ -340,12 +340,13 @@ const HeartCatchGame = () => {
 
 /* ---------- Scratch Card ---------- */
 
-const ScratchCard = ({ src, hint = "scratch me ♡" }: { src: string; hint?: string }) => {
+const ScratchCard = ({ srcs, hint = "scratch me ♡" }: { srcs: string[]; hint?: string }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const isDrawing = useRef(false);
   const lastCheck = useRef(0);
   const [revealed, setRevealed] = useState(false);
   const [opacity, setOpacity] = useState(1);
+  const [src, setSrc] = useState(() => srcs[Math.floor(Math.random() * srcs.length)]);
 
   const W = 320, H = 320;
 
@@ -419,6 +420,8 @@ const ScratchCard = ({ src, hint = "scratch me ♡" }: { src: string; hint?: str
   }, [revealed]);
 
   const reset = () => {
+    const next = srcs[Math.floor(Math.random() * srcs.length)];
+    setSrc(next);
     setRevealed(false);
     setOpacity(1);
     setTimeout(() => fillCanvas(), 30);
@@ -915,7 +918,7 @@ export default function App() {
               scratch to reveal
             </p>
           </div>
-          <ScratchCard src={photo1} hint="scratch me ♡" />
+          <ScratchCard srcs={[photo1, photo2, photo3, photo4, photo5, photo6, photo7, photo8]} hint="scratch me ♡" />
         </motion.div>
       </section>
 
