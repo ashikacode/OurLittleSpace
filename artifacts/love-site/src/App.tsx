@@ -338,6 +338,129 @@ const HeartCatchGame = () => {
   );
 };
 
+/* ---------- Scratch Card ---------- */
+
+const ScratchCard = ({ src, hint = "scratch me ♡" }: { src: string; hint?: string }) => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const isDrawing = useRef(false);
+  const lastCheck = useRef(0);
+  const [revealed, setRevealed] = useState(false);
+  const [opacity, setOpacity] = useState(1);
+
+  const W = 320, H = 320;
+
+  const fillCanvas = useCallback(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.globalCompositeOperation = "source-over";
+    const grad = ctx.createLinearGradient(0, 0, W, H);
+    grad.addColorStop(0, "#6b9080");
+    grad.addColorStop(1, "#a4c3b2");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 6; i++) {
+      ctx.beginPath();
+      ctx.arc(Math.random() * W, Math.random() * H, Math.random() * 18 + 4, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(246,255,248,0.08)";
+      ctx.fill();
+    }
+    ctx.fillStyle = "rgba(246,255,248,0.55)";
+    ctx.font = "bold 22px 'Caveat', cursive";
+    ctx.textAlign = "center";
+    ctx.fillText(hint, W / 2, H / 2 - 8);
+    ctx.font = "16px 'Caveat', cursive";
+    ctx.fillStyle = "rgba(246,255,248,0.38)";
+    ctx.fillText("a little something for you", W / 2, H / 2 + 18);
+  }, [hint]);
+
+  useEffect(() => { fillCanvas(); }, [fillCanvas]);
+
+  const getXY = (e: React.MouseEvent | React.TouchEvent, canvas: HTMLCanvasElement) => {
+    const rect = canvas.getBoundingClientRect();
+    const sx = canvas.width / rect.width;
+    const sy = canvas.height / rect.height;
+    if ("touches" in e) {
+      return { x: (e.touches[0].clientX - rect.left) * sx, y: (e.touches[0].clientY - rect.top) * sy };
+    }
+    return { x: (e.clientX - rect.left) * sx, y: (e.clientY - rect.top) * sy };
+  };
+
+  const scratch = useCallback((e: React.MouseEvent | React.TouchEvent) => {
+    if (!isDrawing.current || revealed) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const { x, y } = getXY(e, canvas);
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.beginPath();
+    ctx.arc(x, y, 32, 0, Math.PI * 2);
+    ctx.fill();
+    const now = Date.now();
+    if (now - lastCheck.current < 120) return;
+    lastCheck.current = now;
+    const data = ctx.getImageData(0, 0, W, H).data;
+    let cleared = 0;
+    for (let i = 3; i < data.length; i += 16) {
+      if (data[i] < 10) cleared++;
+    }
+    const pct = (cleared / (W * H / 4)) * 100;
+    if (pct > 60) {
+      setRevealed(true);
+      let op = 1;
+      const fade = setInterval(() => {
+        op -= 0.06;
+        setOpacity(Math.max(0, op));
+        if (op <= 0) clearInterval(fade);
+      }, 20);
+    }
+  }, [revealed]);
+
+  const reset = () => {
+    setRevealed(false);
+    setOpacity(1);
+    setTimeout(() => fillCanvas(), 30);
+  };
+
+  return (
+    <div className="flex flex-col items-center gap-4">
+      <div className="relative rounded-2xl overflow-hidden shadow-lg" style={{ width: W, height: H }}>
+        <img src={src} alt="surprise" className="absolute inset-0 w-full h-full object-cover" draggable={false} />
+        <canvas
+          ref={canvasRef}
+          width={W}
+          height={H}
+          className="absolute inset-0 touch-none"
+          style={{ opacity, cursor: revealed ? "default" : "crosshair", borderRadius: "1rem" }}
+          onMouseDown={() => { isDrawing.current = true; }}
+          onMouseMove={scratch}
+          onMouseUp={() => { isDrawing.current = false; }}
+          onMouseLeave={() => { isDrawing.current = false; }}
+          onTouchStart={(e) => { e.preventDefault(); isDrawing.current = true; scratch(e); }}
+          onTouchMove={(e) => { e.preventDefault(); scratch(e); }}
+          onTouchEnd={() => { isDrawing.current = false; }}
+        />
+      </div>
+      <AnimatePresence>
+        {revealed && (
+          <motion.button
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            onClick={reset}
+            style={{ ...HandwrittenFont, fontSize: "1rem" }}
+            className="text-foreground/50 hover:text-foreground/80 transition-colors underline underline-offset-4"
+          >
+            scratch again?
+          </motion.button>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
+
 /* ---------- Miss-O-Meter ---------- */
 
 const missResponses = [
@@ -644,8 +767,10 @@ export default function App() {
       if (prev.has(id)) return prev;
       const ach = ACHIEVEMENT_CONFIG.find(a => a.id === id);
       if (ach) {
-        setXp(x => x + 10);
-        toast({ title: `${ach.emoji} Achievement unlocked!`, description: ach.title });
+        setTimeout(() => {
+          setXp(x => x + 10);
+          toast({ title: `${ach.emoji} Achievement unlocked!`, description: ach.title });
+        }, 0);
       }
       return new Set([...prev, id]);
     });
@@ -655,8 +780,10 @@ export default function App() {
     setCollected(prev => {
       if (prev.has(id)) return prev;
       const next = new Set([...prev, id]);
-      setXp(x => x + 5);
-      toast({ title: "💚 Hidden heart found!", description: `${next.size} of ${TOTAL_COLLECTIBLES} collected · +5 xp` });
+      setTimeout(() => {
+        setXp(x => x + 5);
+        toast({ title: "💚 Hidden heart found!", description: `${next.size} of ${TOTAL_COLLECTIBLES} collected · +5 xp` });
+      }, 0);
       return next;
     });
   }, [toast]);
@@ -768,6 +895,27 @@ export default function App() {
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2.8, duration: 1 }} className="absolute bottom-10 flex flex-col items-center gap-2 text-foreground/35">
           <p style={{ ...HandwrittenFont, fontSize: "1.05rem" }}>scroll softly</p>
           <motion.div animate={{ y: [0, 8, 0] }} transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }} className="w-[1px] h-10 bg-gradient-to-b from-foreground/35 to-transparent" />
+        </motion.div>
+      </section>
+
+      {/* ── SCRATCH CARD ─────────────────────── */}
+      <section className="relative py-24 px-6 z-10 flex justify-center">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: 1 }}
+          className="flex flex-col items-center gap-8 text-center"
+        >
+          <div>
+            <h2 style={{ ...HandwrittenFont, fontSize: "2.2rem" }} className="text-foreground/80">
+              a little surprise ♡
+            </h2>
+            <p style={{ ...HandwrittenFont, fontSize: "1.1rem" }} className="text-foreground/45 mt-1">
+              scratch to reveal
+            </p>
+          </div>
+          <ScratchCard src={photo1} hint="scratch me ♡" />
         </motion.div>
       </section>
 
