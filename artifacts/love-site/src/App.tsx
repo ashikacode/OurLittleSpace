@@ -957,7 +957,7 @@ export default function App() {
             just for you
           </motion.p>
           <h1 data-testid="hero-heading" className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-serif text-foreground leading-[1.2]">
-            This is just a tiny place for us, for the days distance feels bigger than it should.
+            Ashu and Thomu's world
           </h1>
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.4, duration: 0.8 }} className="flex justify-center pt-2">
             <DoodleWave width={140} opacity={0.3} />
