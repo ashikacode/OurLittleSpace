@@ -2,11 +2,6 @@ import React, { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Toaster } from "@/components/ui/toaster";
 
-import sketchFlowers from "@assets/image_1778513520556.png";
-import sketchHearts from "@assets/image_1778513539652.png";
-import sketchHug from "@assets/image_1778513562487.png";
-import sketchRunning from "@assets/image_1778513577027.png";
-
 import photo1 from "@assets/image_1778512778050.png";
 import photo2 from "@assets/image_1778512804201.png";
 import photo3 from "@assets/image_1778512824989.png";
@@ -82,6 +77,160 @@ const DoodleUnderline = ({ width = 100, opacity = 0.35 }: { width?: number; opac
 const DoodleSmallHeart = ({ size = 18, opacity = 0.5 }: { size?: number; opacity?: number }) => (
   <svg width={size} height={size} viewBox="0 0 18 18" fill="none" style={{ opacity }}>
     <path d="M9 15 C9 15 2 10 2 6 C2 3.5 3.8 2 6 2 C7.5 2 8.5 2.8 9 4 C9.5 2.8 10.5 2 12 2 C14.2 2 16 3.5 16 6 C16 10 9 15 9 15Z" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+  </svg>
+);
+
+/* ---------- Sketch illustrations (hand-drawn SVG) ---------- */
+
+const SketchCoupleRunning = ({ size = 120, opacity = 0.22 }: { size?: number; opacity?: number }) => (
+  <svg width={size} height={size * 0.6} viewBox="0 0 120 72" fill="none" style={{ opacity }} stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+    {/* Left figure running right */}
+    <circle cx="22" cy="12" r="6" strokeWidth="1.4" />
+    {/* body leaning forward */}
+    <path d="M22 18 C21 24 20 30 22 36" strokeWidth="1.4" />
+    {/* arms reaching forward */}
+    <path d="M21 22 C26 20 32 19 36 20" strokeWidth="1.3" />
+    {/* back arm */}
+    <path d="M22 23 C17 25 14 28 13 31" strokeWidth="1.2" />
+    {/* legs mid-stride */}
+    <path d="M22 36 C25 42 28 48 30 54" strokeWidth="1.4" />
+    <path d="M22 36 C18 41 17 47 20 53" strokeWidth="1.4" />
+    {/* feet */}
+    <path d="M30 54 C32 55 35 55 36 54" strokeWidth="1.2" />
+    <path d="M20 53 C18 55 16 56 15 55" strokeWidth="1.2" />
+
+    {/* Right figure running left */}
+    <circle cx="98" cy="12" r="6" strokeWidth="1.4" />
+    {/* body leaning forward (mirrored) */}
+    <path d="M98 18 C99 24 100 30 98 36" strokeWidth="1.4" />
+    {/* arms reaching left */}
+    <path d="M99 22 C94 20 88 19 84 20" strokeWidth="1.3" />
+    {/* back arm */}
+    <path d="M98 23 C103 25 106 28 107 31" strokeWidth="1.2" />
+    {/* legs */}
+    <path d="M98 36 C95 42 92 48 90 54" strokeWidth="1.4" />
+    <path d="M98 36 C102 41 103 47 100 53" strokeWidth="1.4" />
+    {/* feet */}
+    <path d="M90 54 C88 55 85 55 84 54" strokeWidth="1.2" />
+    <path d="M100 53 C102 55 104 56 105 55" strokeWidth="1.2" />
+
+    {/* little hearts between them */}
+    <path d="M60 28 C60 28 56 24 56 21.5 C56 20 57.2 19 58.5 19 C59.3 19 59.8 19.5 60 20 C60.2 19.5 60.7 19 61.5 19 C62.8 19 64 20 64 21.5 C64 24 60 28 60 28Z" strokeWidth="1.1" />
+    <path d="M60 38 C60 38 57.5 35 57.5 33 C57.5 31.8 58.3 31 59.3 31 C59.8 31 60.2 31.4 60.5 31.8 C60.8 31.4 61.2 31 61.7 31 C62.7 31 63.5 31.8 63.5 33 C63.5 35 60 38 60 38Z" strokeWidth="1" />
+  </svg>
+);
+
+const SketchCoupleHug = ({ size = 100, opacity = 0.22 }: { size?: number; opacity?: number }) => (
+  <svg width={size} height={size * 1.1} viewBox="0 0 80 88" fill="none" style={{ opacity }} stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+    {/* Taller figure (left) */}
+    <circle cx="30" cy="12" r="8" strokeWidth="1.5" />
+    {/* hair squiggles on top */}
+    <path d="M24 6 C25 3 27 2 30 2 C33 2 35 3 36 6" strokeWidth="1.3" />
+    {/* body */}
+    <path d="M30 20 C29 30 28 42 30 54" strokeWidth="1.5" />
+    {/* arm wrapping around smaller figure */}
+    <path d="M30 28 C38 26 46 28 50 34 C52 38 50 44 48 46" strokeWidth="1.4" />
+    {/* other arm down */}
+    <path d="M30 30 C24 33 20 38 20 44" strokeWidth="1.3" />
+    {/* legs */}
+    <path d="M30 54 C27 64 26 72 28 80" strokeWidth="1.4" />
+    <path d="M30 54 C33 63 34 71 32 79" strokeWidth="1.4" />
+
+    {/* Smaller figure (right, leaning in) */}
+    <circle cx="52" cy="30" r="6" strokeWidth="1.4" />
+    {/* hair */}
+    <path d="M47 26 C48 23 50 22 52 22 C55 22 57 24 58 27" strokeWidth="1.2" />
+    {/* blushy cheek */}
+    <path d="M56 33 C57 33 58 33 58 33" strokeWidth="1.8" />
+    {/* body leaning left */}
+    <path d="M52 36 C51 44 50 52 52 60" strokeWidth="1.4" />
+    {/* arm around taller figure */}
+    <path d="M51 40 C44 38 36 38 32 40" strokeWidth="1.3" />
+    {/* other arm */}
+    <path d="M53 42 C57 46 60 50 58 55" strokeWidth="1.2" />
+    {/* legs */}
+    <path d="M52 60 C50 68 49 75 51 82" strokeWidth="1.3" />
+    <path d="M52 60 C54 68 55 74 53 81" strokeWidth="1.3" />
+
+    {/* tiny heart above */}
+    <path d="M41 8 C41 8 38 5 38 3 C38 1.5 39.2 1 40.2 1 C40.8 1 41.2 1.5 41.5 2 C41.8 1.5 42.2 1 42.8 1 C43.8 1 45 1.5 45 3 C45 5 41.5 8 41.5 8Z" strokeWidth="1.1" />
+  </svg>
+);
+
+const SketchHeartPair = ({ size = 90, opacity = 0.2 }: { size?: number; opacity?: number }) => (
+  <svg width={size} height={size * 0.9} viewBox="0 0 90 80" fill="none" style={{ opacity }} stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+    {/* Left heart character */}
+    <path d="M28 38 C28 38 10 26 10 15 C10 9 14 5 19 5 C22 5 25 7 28 11 C31 7 34 5 37 5 C42 5 46 9 46 15 C46 26 28 38 28 38Z" strokeWidth="1.6" />
+    {/* left heart face - eyes */}
+    <path d="M22 18 C22 17 23 16.5 23 17.5" strokeWidth="1.2" />
+    <path d="M26 17 C26 16 27 15.5 27 16.5" strokeWidth="1.2" />
+    {/* smile */}
+    <path d="M22 22 C23 24 26 24 27 22" strokeWidth="1.2" />
+    {/* left heart arms + legs */}
+    <path d="M12 28 C9 32 9 38 11 42" strokeWidth="1.3" />
+    <path d="M44 28 C46 32 47 38 45 42" strokeWidth="1.3" />
+    <path d="M20 38 C18 46 18 54 20 60" strokeWidth="1.4" />
+    <path d="M36 38 C38 46 38 54 36 60" strokeWidth="1.4" />
+
+    {/* Right heart character (leaning on left) */}
+    <path d="M62 36 C62 36 48 26 48 17 C48 12 51 8 55 8 C57.5 8 60 10 62 13 C64 10 66.5 8 69 8 C73 8 76 12 76 17 C76 26 62 36 62 36Z" strokeWidth="1.5" />
+    {/* right heart face */}
+    <path d="M56 19 C56 18 57 17.5 57 18.5" strokeWidth="1.2" />
+    <path d="M60 18 C60 17 61 16.5 61 17.5" strokeWidth="1.2" />
+    {/* smile */}
+    <path d="M56 22 C57 24 60 24 61 22" strokeWidth="1.2" />
+    {/* right heart arms + legs */}
+    <path d="M50 26 C48 30 48 36 50 40" strokeWidth="1.3" />
+    <path d="M74 26 C76 30 76 36 74 40" strokeWidth="1.3" />
+    <path d="M55 36 C53 44 53 52 55 58" strokeWidth="1.3" />
+    <path d="M69 36 C71 44 71 52 69 58" strokeWidth="1.3" />
+
+    {/* hug arm from left to right */}
+    <path d="M44 22 C50 20 55 20 58 22" strokeWidth="1.2" />
+    {/* hug arm from right to left */}
+    <path d="M48 25 C42 23 38 23 34 25" strokeWidth="1.2" />
+  </svg>
+);
+
+const SketchFlowerFaces = ({ size = 110, opacity = 0.2 }: { size?: number; opacity?: number }) => (
+  <svg width={size} height={size * 0.8} viewBox="0 0 110 88" fill="none" style={{ opacity }} stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+    {/* Flower 1 */}
+    <circle cx="28" cy="26" r="10" strokeWidth="1.5" />
+    <ellipse cx="28" cy="10" rx="4" ry="6" strokeWidth="1.3" />
+    <ellipse cx="28" cy="42" rx="4" ry="6" strokeWidth="1.3" />
+    <ellipse cx="12" cy="26" rx="6" ry="4" strokeWidth="1.3" />
+    <ellipse cx="44" cy="26" rx="6" ry="4" strokeWidth="1.3" />
+    <ellipse cx="17" cy="15" rx="4" ry="6" transform="rotate(-45 17 15)" strokeWidth="1.2" />
+    <ellipse cx="39" cy="37" rx="4" ry="6" transform="rotate(-45 39 37)" strokeWidth="1.2" />
+    <ellipse cx="39" cy="15" rx="4" ry="6" transform="rotate(45 39 15)" strokeWidth="1.2" />
+    <ellipse cx="17" cy="37" rx="4" ry="6" transform="rotate(45 17 37)" strokeWidth="1.2" />
+    {/* face */}
+    <circle cx="24" cy="24" r="1.2" strokeWidth="1" />
+    <circle cx="32" cy="24" r="1.2" strokeWidth="1" />
+    <path d="M24 29 C25 31 31 31 32 29" strokeWidth="1.2" />
+    {/* stem */}
+    <path d="M28 52 C28 60 28 70 28 78" strokeWidth="1.4" />
+    <path d="M28 64 C23 60 18 60 16 62" strokeWidth="1.2" />
+    <path d="M28 58 C33 54 38 54 40 56" strokeWidth="1.2" />
+
+    {/* Flower 2 (slightly smaller, offset) */}
+    <circle cx="78" cy="22" r="8" strokeWidth="1.4" />
+    <ellipse cx="78" cy="9" rx="3.5" ry="5" strokeWidth="1.2" />
+    <ellipse cx="78" cy="35" rx="3.5" ry="5" strokeWidth="1.2" />
+    <ellipse cx="65" cy="22" rx="5" ry="3.5" strokeWidth="1.2" />
+    <ellipse cx="91" cy="22" rx="5" ry="3.5" strokeWidth="1.2" />
+    <ellipse cx="68" cy="12" rx="3.5" ry="5" transform="rotate(-45 68 12)" strokeWidth="1.1" />
+    <ellipse cx="88" cy="32" rx="3.5" ry="5" transform="rotate(-45 88 32)" strokeWidth="1.1" />
+    <ellipse cx="88" cy="12" rx="3.5" ry="5" transform="rotate(45 88 12)" strokeWidth="1.1" />
+    <ellipse cx="68" cy="32" rx="3.5" ry="5" transform="rotate(45 68 32)" strokeWidth="1.1" />
+    {/* face */}
+    <circle cx="74" cy="20" r="1" strokeWidth="1" />
+    <circle cx="82" cy="20" r="1" strokeWidth="1" />
+    <path d="M74 25 C75 27 81 27 82 25" strokeWidth="1.1" />
+    {/* stem */}
+    <path d="M78 46 C78 56 78 66 78 76" strokeWidth="1.3" />
+    <path d="M78 60 C73 57 69 58 68 60" strokeWidth="1.1" />
+    <path d="M78 54 C83 51 87 52 88 54" strokeWidth="1.1" />
   </svg>
 );
 
@@ -426,43 +575,46 @@ export default function App() {
       </div>
 
       {/* ── Sketch illustration background decorations ── */}
-      <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
-        {/* Running couple — upper right (white bg, blends cleanly) */}
-        <motion.img
-          src={sketchRunning}
-          alt=""
+      <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden text-foreground">
+        {/* Couple running toward each other — upper right */}
+        <motion.div
           className="absolute"
-          style={{ right: "2%", top: "7%", width: 170, mixBlendMode: "multiply", opacity: 0.22 }}
+          style={{ right: "1%", top: "6%" }}
           animate={{ y: [0, -10, 0], rotate: [0, 1.5, -1.5, 0] }}
-          transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
-        />
-        {/* Hugging couple — mid left (white bg, blends cleanly) */}
-        <motion.img
-          src={sketchHug}
-          alt=""
+          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+        >
+          <SketchCoupleRunning size={150} opacity={0.18} />
+        </motion.div>
+
+        {/* Couple hugging — mid left */}
+        <motion.div
           className="absolute"
-          style={{ left: "1%", top: "38%", width: 140, mixBlendMode: "multiply", opacity: 0.22 }}
-          animate={{ y: [0, -8, 0], rotate: [0, -2, 2, 0] }}
-          transition={{ duration: 11, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-        />
-        {/* Running couple — mid right (second instance, lower) */}
-        <motion.img
-          src={sketchRunning}
-          alt=""
+          style={{ left: "0%", top: "36%" }}
+          animate={{ y: [0, -8, 0], rotate: [0, -2, 1.5, 0] }}
+          transition={{ duration: 12, repeat: Infinity, ease: "easeInOut", delay: 2 }}
+        >
+          <SketchCoupleHug size={110} opacity={0.18} />
+        </motion.div>
+
+        {/* Heart pair — lower right */}
+        <motion.div
           className="absolute"
-          style={{ right: "3%", top: "62%", width: 130, mixBlendMode: "multiply", opacity: 0.14 }}
-          animate={{ y: [0, -10, 0], rotate: [0, -1.5, 1.5, 0] }}
-          transition={{ duration: 12, repeat: Infinity, ease: "easeInOut", delay: 4 }}
-        />
-        {/* Hugging couple — lower left (second instance) */}
-        <motion.img
-          src={sketchHug}
-          alt=""
+          style={{ right: "2%", top: "63%" }}
+          animate={{ y: [0, -12, 0], rotate: [0, 2, -2, 0] }}
+          transition={{ duration: 11, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+        >
+          <SketchHeartPair size={120} opacity={0.17} />
+        </motion.div>
+
+        {/* Flower faces — lower left */}
+        <motion.div
           className="absolute"
-          style={{ left: "2%", top: "78%", width: 120, mixBlendMode: "multiply", opacity: 0.15 }}
-          animate={{ y: [0, -7, 0], rotate: [0, 2, -2, 0] }}
-          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut", delay: 5 }}
-        />
+          style={{ left: "0%", top: "76%" }}
+          animate={{ y: [0, -9, 0], rotate: [0, -1.5, 1.5, 0] }}
+          transition={{ duration: 13, repeat: Infinity, ease: "easeInOut", delay: 3 }}
+        >
+          <SketchFlowerFaces size={130} opacity={0.16} />
+        </motion.div>
       </div>
 
       {/* ── HERO ─────────────────────────────── */}
