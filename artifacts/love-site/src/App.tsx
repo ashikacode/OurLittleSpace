@@ -2,32 +2,28 @@ import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Toaster } from "@/components/ui/toaster";
 
+import photo1 from "@assets/image_1778512778050.png";
+import photo2 from "@assets/image_1778512804201.png";
+import photo3 from "@assets/image_1778512824989.png";
+import photo4 from "@assets/image_1778512840788.png";
+import photo5 from "@assets/image_1778512855269.png";
+import photo6 from "@assets/image_1778512905834.png";
+import photo7 from "@assets/image_1778512916982.png";
+import photo8 from "@assets/image_1778512937950.png";
+
 const HandwrittenFont = { fontFamily: "'Caveat', cursive" };
 
-/* ---------- SVG doodle components ---------- */
+/* ---------- SVG doodles ---------- */
 
 const DoodleHeart = ({ size = 32, opacity = 0.35, color = "currentColor" }: { size?: number; opacity?: number; color?: string }) => (
   <svg width={size} height={size} viewBox="0 0 32 32" fill="none" style={{ opacity }}>
-    <path
-      d="M16 27 C16 27 4 19 4 11.5 C4 8 6.5 5 10 5 C12.5 5 14.5 6.5 16 8.5 C17.5 6.5 19.5 5 22 5 C25.5 5 28 8 28 11.5 C28 19 16 27 16 27Z"
-      stroke={color}
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      fill="none"
-    />
+    <path d="M16 27 C16 27 4 19 4 11.5 C4 8 6.5 5 10 5 C12.5 5 14.5 6.5 16 8.5 C17.5 6.5 19.5 5 22 5 C25.5 5 28 8 28 11.5 C28 19 16 27 16 27Z" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
   </svg>
 );
 
 const DoodleStar = ({ size = 28, opacity = 0.3 }: { size?: number; opacity?: number }) => (
   <svg width={size} height={size} viewBox="0 0 28 28" fill="none" style={{ opacity }}>
-    <path
-      d="M14 3 L15.5 11 L23 9 L17 15 L22 22 L14 18 L6 22 L11 15 L5 9 L12.5 11 Z"
-      stroke="currentColor"
-      strokeWidth="1.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
+    <path d="M14 3 L15.5 11 L23 9 L17 15 L22 22 L14 18 L6 22 L11 15 L5 9 L12.5 11 Z" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 
@@ -47,13 +43,7 @@ const DoodleFlower = ({ size = 44, opacity = 0.28 }: { size?: number; opacity?: 
 
 const DoodleLeaf = ({ size = 36, opacity = 0.28 }: { size?: number; opacity?: number }) => (
   <svg width={size} height={size} viewBox="0 0 36 36" fill="none" style={{ opacity }}>
-    <path
-      d="M18 32 C18 32 6 24 8 12 C10 4 20 3 26 8 C32 13 30 25 18 32Z"
-      stroke="currentColor"
-      strokeWidth="1.3"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
+    <path d="M18 32 C18 32 6 24 8 12 C10 4 20 3 26 8 C32 13 30 25 18 32Z" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
     <path d="M18 32 C18 32 18 16 22 8" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" />
     <path d="M18 22 C18 22 14 18 10 16" stroke="currentColor" strokeWidth="1" strokeLinecap="round" />
     <path d="M18 18 C18 18 22 14 25 12" stroke="currentColor" strokeWidth="1" strokeLinecap="round" />
@@ -74,52 +64,82 @@ const DoodleSprig = ({ size = 40, opacity = 0.3 }: { size?: number; opacity?: nu
 
 const DoodleWave = ({ width = 120, opacity = 0.25 }: { width?: number; opacity?: number }) => (
   <svg width={width} height={16} viewBox={`0 0 ${width} 16`} fill="none" style={{ opacity }}>
-    <path
-      d={`M4 8 Q${width * 0.15} 2 ${width * 0.25} 8 Q${width * 0.35} 14 ${width * 0.5} 8 Q${width * 0.65} 2 ${width * 0.75} 8 Q${width * 0.85} 14 ${width - 4} 8`}
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      fill="none"
-    />
+    <path d={`M4 8 Q${width * 0.15} 2 ${width * 0.25} 8 Q${width * 0.35} 14 ${width * 0.5} 8 Q${width * 0.65} 2 ${width * 0.75} 8 Q${width * 0.85} 14 ${width - 4} 8`} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" fill="none" />
   </svg>
 );
 
 const DoodleUnderline = ({ width = 100, opacity = 0.35 }: { width?: number; opacity?: number }) => (
   <svg width={width} height={10} viewBox={`0 0 ${width} 10`} fill="none" style={{ opacity }}>
-    <path
-      d={`M2 5 Q${width * 0.25} 2 ${width * 0.5} 5 Q${width * 0.75} 8 ${width - 2} 5`}
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      fill="none"
-    />
+    <path d={`M2 5 Q${width * 0.25} 2 ${width * 0.5} 5 Q${width * 0.75} 8 ${width - 2} 5`} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" fill="none" />
   </svg>
 );
 
 const DoodleSmallHeart = ({ size = 18, opacity = 0.5 }: { size?: number; opacity?: number }) => (
   <svg width={size} height={size} viewBox="0 0 18 18" fill="none" style={{ opacity }}>
-    <path
-      d="M9 15 C9 15 2 10 2 6 C2 3.5 3.8 2 6 2 C7.5 2 8.5 2.8 9 4 C9.5 2.8 10.5 2 12 2 C14.2 2 16 3.5 16 6 C16 10 9 15 9 15Z"
-      stroke="currentColor"
-      strokeWidth="1.2"
-      strokeLinecap="round"
-    />
+    <path d="M9 15 C9 15 2 10 2 6 C2 3.5 3.8 2 6 2 C7.5 2 8.5 2.8 9 4 C9.5 2.8 10.5 2 12 2 C14.2 2 16 3.5 16 6 C16 10 9 15 9 15Z" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
   </svg>
 );
 
+/* ---------- Polaroid photo card ---------- */
+
+const Polaroid = ({
+  src,
+  caption,
+  rotation,
+  delay,
+}: {
+  src: string;
+  caption: string;
+  rotation: number;
+  delay: number;
+}) => {
+  const [hovered, setHovered] = useState(false);
+
+  return (
+    <motion.div
+      data-testid={`polaroid-${caption.slice(0, 6)}`}
+      initial={{ opacity: 0, y: 40, rotate: rotation }}
+      whileInView={{ opacity: 1, y: 0, rotate: hovered ? 0 : rotation }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.7, delay, ease: "easeOut" }}
+      whileHover={{ scale: 1.06, rotate: 0, zIndex: 50 }}
+      onHoverStart={() => setHovered(true)}
+      onHoverEnd={() => setHovered(false)}
+      className="cursor-pointer shrink-0"
+      style={{ zIndex: hovered ? 50 : 10 }}
+    >
+      <div
+        className="bg-white flex flex-col"
+        style={{
+          padding: "10px 10px 36px 10px",
+          boxShadow: hovered
+            ? "0 20px 40px -8px rgba(30,60,50,0.22)"
+            : "0 4px 16px -4px rgba(30,60,50,0.14)",
+          transition: "box-shadow 0.3s ease",
+        }}
+      >
+        <div className="overflow-hidden" style={{ width: 180, height: 200 }}>
+          <img
+            src={src}
+            alt={caption}
+            className="w-full h-full object-cover"
+            style={{ display: "block" }}
+          />
+        </div>
+        <p
+          style={{ ...HandwrittenFont, fontSize: "1.05rem", marginTop: 8, textAlign: "center" }}
+          className="text-foreground/60"
+        >
+          {caption}
+        </p>
+      </div>
+    </motion.div>
+  );
+};
+
 /* ---------- Floating note card ---------- */
 
-const FloatingNote = ({
-  note,
-  color,
-  delay,
-  rotation,
-}: {
-  note: string;
-  color: string;
-  delay: number;
-  rotation: number;
-}) => {
+const FloatingNote = ({ note, color, delay, rotation }: { note: string; color: string; delay: number; rotation: number }) => {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -138,54 +158,24 @@ const FloatingNote = ({
       }}
       className={`relative w-48 h-52 sm:w-56 sm:h-60 cursor-pointer p-5 rounded-sm flex items-center justify-center text-center ${color}`}
       style={{
-        boxShadow: isOpen
-          ? "0 20px 30px -5px rgba(30,60,50,0.15)"
-          : "0 4px 12px -2px rgba(30,60,50,0.10)",
+        boxShadow: isOpen ? "0 20px 30px -5px rgba(30,60,50,0.15)" : "0 4px 12px -2px rgba(30,60,50,0.10)",
         zIndex: isOpen ? 50 : 10,
         border: "1px solid rgba(107,144,128,0.2)",
       }}
       layout
     >
-      {/* tape strip */}
-      <div
-        className="absolute -top-3 left-1/2 -translate-x-1/2 w-10 h-5 rounded-sm opacity-60"
-        style={{ background: "rgba(164,195,178,0.5)", rotate: "2deg" }}
-      />
-
-      {/* corner dog-ear */}
-      <div
-        className="absolute bottom-0 right-0 w-5 h-5"
-        style={{
-          background: "rgba(107,144,128,0.12)",
-          clipPath: "polygon(100% 0, 100% 100%, 0 100%)",
-        }}
-      />
+      <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-10 h-5 rounded-sm opacity-60" style={{ background: "rgba(164,195,178,0.5)", rotate: "2deg" }} />
+      <div className="absolute bottom-0 right-0 w-5 h-5" style={{ background: "rgba(107,144,128,0.12)", clipPath: "polygon(100% 0, 100% 100%, 0 100%)" }} />
 
       <AnimatePresence mode="wait">
         {!isOpen ? (
-          <motion.div
-            key="closed"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="flex flex-col items-center gap-3"
-          >
+          <motion.div key="closed" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex flex-col items-center gap-3">
             <DoodleSmallHeart size={22} opacity={0.45} />
-            <p style={{ ...HandwrittenFont, fontSize: "1.2rem" }} className="text-foreground/60">
-              open me
-            </p>
+            <p style={{ ...HandwrittenFont, fontSize: "1.2rem" }} className="text-foreground/60">open me</p>
           </motion.div>
         ) : (
-          <motion.div
-            key="open"
-            initial={{ opacity: 0, scale: 0.85 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.85 }}
-            className="w-full h-full flex items-center justify-center"
-          >
-            <p className="font-serif text-lg sm:text-xl text-foreground leading-relaxed px-1">
-              {note}
-            </p>
+          <motion.div key="open" initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.85 }} className="w-full h-full flex items-center justify-center">
+            <p className="font-serif text-lg sm:text-xl text-foreground leading-relaxed px-1">{note}</p>
           </motion.div>
         )}
       </AnimatePresence>
@@ -195,15 +185,7 @@ const FloatingNote = ({
 
 /* ---------- Dream card ---------- */
 
-const DreamCard = ({
-  doodle,
-  text,
-  delay,
-}: {
-  doodle: React.ReactNode;
-  text: string;
-  delay: number;
-}) => (
+const DreamCard = ({ doodle, text, delay }: { doodle: React.ReactNode; text: string; delay: number }) => (
   <motion.div
     initial={{ opacity: 0, x: -20 }}
     whileInView={{ opacity: 1, x: 0 }}
@@ -213,17 +195,8 @@ const DreamCard = ({
     className="flex items-center gap-5 py-4 group"
     data-testid={`dream-item-${text.slice(0, 6)}`}
   >
-    <div className="shrink-0 text-foreground/50 group-hover:text-foreground/70 transition-colors">
-      {doodle}
-    </div>
-    <div className="flex flex-col gap-0.5">
-      <p
-        style={{ ...HandwrittenFont, fontSize: "1.55rem" }}
-        className="text-foreground/80 leading-none"
-      >
-        {text}
-      </p>
-    </div>
+    <div className="shrink-0 text-foreground/50 group-hover:text-foreground/70 transition-colors">{doodle}</div>
+    <p style={{ ...HandwrittenFont, fontSize: "1.55rem" }} className="text-foreground/80 leading-none">{text}</p>
     <div className="ml-auto opacity-0 group-hover:opacity-100 transition-opacity">
       <DoodleSmallHeart size={16} opacity={0.6} />
     </div>
@@ -248,11 +221,20 @@ export default function App() {
     { text: "all the cuddling", doodle: <DoodleStar size={28} opacity={0.5} /> },
   ];
 
+  const photos = [
+    { src: photo1, caption: "us :)", rotation: -4 },
+    { src: photo2, caption: "sunny day", rotation: 3 },
+    { src: photo3, caption: "our faces lol", rotation: -2 },
+    { src: photo4, caption: "him", rotation: 5 },
+    { src: photo5, caption: "cold & happy", rotation: -5 },
+    { src: photo6, caption: "sunshine", rotation: 2 },
+    { src: photo7, caption: "cozy", rotation: -3 },
+    { src: photo8, caption: "us at home", rotation: 4 },
+  ];
+
   return (
-    <div
-      className="min-h-[100dvh] w-full bg-background overflow-x-hidden"
-      style={{ color: "hsl(var(--foreground))" }}
-    >
+    <div className="min-h-[100dvh] w-full bg-background overflow-x-hidden" style={{ color: "hsl(var(--foreground))" }}>
+
       {/* Drifting background particles */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
         {[...Array(12)].map((_, i) => (
@@ -265,214 +247,113 @@ export default function App() {
               left: Math.random() * 100 + "%",
               top: Math.random() * 100 + "%",
             }}
-            animate={{
-              y: [0, -80, 0],
-              x: [0, (Math.random() - 0.5) * 40, 0],
-              opacity: [0.08, 0.22, 0.08],
-            }}
-            transition={{
-              duration: Math.random() * 10 + 12,
-              repeat: Infinity,
-              ease: "linear",
-            }}
+            animate={{ y: [0, -80, 0], x: [0, (Math.random() - 0.5) * 40, 0], opacity: [0.08, 0.22, 0.08] }}
+            transition={{ duration: Math.random() * 10 + 12, repeat: Infinity, ease: "linear" }}
           />
         ))}
       </div>
 
       {/* ── HERO ─────────────────────────────── */}
       <section className="relative min-h-[100dvh] flex flex-col items-center justify-center px-6 sm:px-12 py-24 text-center z-10">
-
-        {/* scattered doodles around hero */}
-        <motion.div
-          className="absolute top-16 left-8 sm:left-20 text-foreground"
-          animate={{ rotate: [0, 8, -6, 0], y: [0, -6, 0] }}
-          transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-        >
+        <motion.div className="absolute top-16 left-8 sm:left-20 text-foreground" animate={{ rotate: [0, 8, -6, 0], y: [0, -6, 0] }} transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}>
           <DoodleSprig size={48} opacity={0.22} />
         </motion.div>
-        <motion.div
-          className="absolute top-20 right-10 sm:right-24 text-foreground"
-          animate={{ rotate: [0, -10, 8, 0], y: [0, -4, 0] }}
-          transition={{ duration: 9, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-        >
+        <motion.div className="absolute top-20 right-10 sm:right-24 text-foreground" animate={{ rotate: [0, -10, 8, 0], y: [0, -4, 0] }} transition={{ duration: 9, repeat: Infinity, ease: "easeInOut", delay: 1 }}>
           <DoodleFlower size={52} opacity={0.2} />
         </motion.div>
-        <motion.div
-          className="absolute bottom-28 left-12 sm:left-28 text-foreground"
-          animate={{ y: [0, -5, 0] }}
-          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-        >
+        <motion.div className="absolute bottom-28 left-12 sm:left-28 text-foreground" animate={{ y: [0, -5, 0] }} transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 2 }}>
           <DoodleHeart size={36} opacity={0.2} />
         </motion.div>
-        <motion.div
-          className="absolute bottom-32 right-8 sm:right-20 text-foreground"
-          animate={{ rotate: [0, 15, -10, 0] }}
-          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
-        >
+        <motion.div className="absolute bottom-32 right-8 sm:right-20 text-foreground" animate={{ rotate: [0, 15, -10, 0] }} transition={{ duration: 8, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}>
           <DoodleStar size={32} opacity={0.22} />
         </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, scale: 0.92 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1.6, ease: "easeOut" }}
-          className="max-w-3xl space-y-6"
-        >
-          {/* handwritten label above heading */}
-          <motion.p
-            initial={{ opacity: 0, y: -12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.6, duration: 1 }}
-            style={{ ...HandwrittenFont, fontSize: "1.4rem" }}
-            className="text-foreground/50 mb-2"
-          >
+        <motion.div initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.6, ease: "easeOut" }} className="max-w-3xl space-y-6">
+          <motion.p initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6, duration: 1 }} style={{ ...HandwrittenFont, fontSize: "1.4rem" }} className="text-foreground/50 mb-2">
             just for you
           </motion.p>
-
-          <h1
-            data-testid="hero-heading"
-            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-serif text-foreground leading-[1.2]"
-          >
+          <h1 data-testid="hero-heading" className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-serif text-foreground leading-[1.2]">
             This is just a tiny place for us, for the days distance feels bigger than it should.
           </h1>
-
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1.4, duration: 0.8 }}
-            className="flex justify-center pt-2"
-          >
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.4, duration: 0.8 }} className="flex justify-center pt-2">
             <DoodleWave width={140} opacity={0.3} />
           </motion.div>
         </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 2.8, duration: 1 }}
-          className="absolute bottom-10 flex flex-col items-center gap-2 text-foreground/35"
-        >
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2.8, duration: 1 }} className="absolute bottom-10 flex flex-col items-center gap-2 text-foreground/35">
           <p style={{ ...HandwrittenFont, fontSize: "1.05rem" }}>scroll softly</p>
-          <motion.div
-            animate={{ y: [0, 8, 0] }}
-            transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-            className="w-[1px] h-10 bg-gradient-to-b from-foreground/35 to-transparent"
-          />
+          <motion.div animate={{ y: [0, 8, 0] }} transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }} className="w-[1px] h-10 bg-gradient-to-b from-foreground/35 to-transparent" />
         </motion.div>
       </section>
 
       {/* ── REASONS I LOVE YOU ───────────────── */}
       <section className="relative min-h-screen py-28 px-6 sm:px-12 z-10">
         <div className="max-w-6xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 1 }}
-            className="text-center mb-20 relative"
-          >
-            {/* flanking doodles */}
-            <div className="absolute -left-4 sm:left-8 top-0 text-foreground">
-              <DoodleLeaf size={40} opacity={0.25} />
-            </div>
-            <div className="absolute -right-4 sm:right-8 top-0 text-foreground">
-              <DoodleLeaf size={40} opacity={0.25} />
-            </div>
-
-            <h2
-              data-testid="reasons-heading"
-              className="text-4xl md:text-5xl font-serif text-foreground mb-3"
-            >
-              Reasons I Love You
-            </h2>
-            <p
-              style={{ ...HandwrittenFont, fontSize: "1.25rem" }}
-              className="text-foreground/50 mb-4"
-            >
-              (there are more, these are just a few)
-            </p>
-            <div className="flex justify-center">
-              <DoodleUnderline width={180} opacity={0.3} />
-            </div>
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-80px" }} transition={{ duration: 1 }} className="text-center mb-20 relative">
+            <div className="absolute -left-4 sm:left-8 top-0 text-foreground"><DoodleLeaf size={40} opacity={0.25} /></div>
+            <div className="absolute -right-4 sm:right-8 top-0 text-foreground"><DoodleLeaf size={40} opacity={0.25} /></div>
+            <h2 data-testid="reasons-heading" className="text-4xl md:text-5xl font-serif text-foreground mb-3">Reasons I Love You</h2>
+            <p style={{ ...HandwrittenFont, fontSize: "1.25rem" }} className="text-foreground/50 mb-4">(there are more, these are just a few)</p>
+            <div className="flex justify-center"><DoodleUnderline width={180} opacity={0.3} /></div>
           </motion.div>
 
           <div className="flex flex-wrap justify-center gap-8 md:gap-14 lg:gap-18">
             {notes.map((note, idx) => (
-              <FloatingNote
-                key={idx}
-                note={note.text}
-                color={note.color}
-                delay={idx * 0.18}
-                rotation={note.rotation}
-              />
+              <FloatingNote key={idx} note={note.text} color={note.color} delay={idx * 0.18} rotation={note.rotation} />
             ))}
           </div>
 
-          {/* bottom doodle row */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.4, duration: 1 }}
-            className="flex justify-center gap-10 mt-20 text-foreground"
-          >
-            <DoodleSmallHeart size={20} opacity={0.3} />
-            <DoodleSmallHeart size={14} opacity={0.2} />
-            <DoodleSmallHeart size={22} opacity={0.35} />
-            <DoodleSmallHeart size={14} opacity={0.2} />
-            <DoodleSmallHeart size={20} opacity={0.3} />
+          <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: 0.4, duration: 1 }} className="flex justify-center gap-10 mt-20 text-foreground">
+            {[20, 14, 22, 14, 20].map((size, i) => (
+              <DoodleSmallHeart key={i} size={size} opacity={i % 2 === 0 ? 0.3 : 0.2} />
+            ))}
           </motion.div>
         </div>
       </section>
 
-      {/* ── THINGS WE'LL DO ───────────────────── */}
-      <section
-        className="relative min-h-screen py-28 px-6 sm:px-12 z-10"
-        style={{ background: "rgba(164,195,178,0.12)" }}
-      >
-        <div className="max-w-2xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 1 }}
-            className="text-center mb-16 relative"
-          >
-            <motion.div
-              className="flex justify-center mb-4 text-foreground"
-              animate={{ rotate: [0, 10, -8, 0] }}
-              transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-            >
-              <DoodleFlower size={50} opacity={0.3} />
+      {/* ── PHOTOS ───────────────────────────── */}
+      <section className="relative py-28 px-6 sm:px-12 z-10 overflow-hidden" style={{ background: "rgba(107,144,128,0.07)" }}>
+        <div className="max-w-6xl mx-auto">
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-80px" }} transition={{ duration: 1 }} className="text-center mb-16">
+            <motion.div className="flex justify-center mb-4 text-foreground" animate={{ y: [0, -5, 0] }} transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}>
+              <DoodleHeart size={40} opacity={0.35} />
             </motion.div>
-            <h2
-              data-testid="future-heading"
-              className="text-4xl md:text-5xl font-serif text-foreground mb-3"
-            >
-              Things We'll Do Together
-            </h2>
-            <p
-              style={{ ...HandwrittenFont, fontSize: "1.3rem" }}
-              className="text-foreground/55 italic"
-            >
-              everything we're saving for later...
-            </p>
-            <div className="flex justify-center mt-4">
-              <DoodleWave width={110} opacity={0.28} />
-            </div>
+            <h2 data-testid="photos-heading" className="text-4xl md:text-5xl font-serif text-foreground mb-3">Us</h2>
+            <p style={{ ...HandwrittenFont, fontSize: "1.3rem" }} className="text-foreground/55 italic">saved moments</p>
+            <div className="flex justify-center mt-4"><DoodleWave width={110} opacity={0.28} /></div>
           </motion.div>
 
-          {/* divider */}
-          <div className="border-t border-primary/15 mb-10" />
+          {/* Polaroid scatter grid */}
+          <div className="flex flex-wrap justify-center gap-6 sm:gap-10">
+            {photos.map((photo, idx) => (
+              <Polaroid
+                key={idx}
+                src={photo.src}
+                caption={photo.caption}
+                rotation={photo.rotation}
+                delay={idx * 0.1}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
 
+      {/* ── THINGS WE'LL DO ───────────────────── */}
+      <section className="relative min-h-screen py-28 px-6 sm:px-12 z-10" style={{ background: "rgba(164,195,178,0.12)" }}>
+        <div className="max-w-2xl mx-auto">
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-80px" }} transition={{ duration: 1 }} className="text-center mb-16">
+            <motion.div className="flex justify-center mb-4 text-foreground" animate={{ rotate: [0, 10, -8, 0] }} transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}>
+              <DoodleFlower size={50} opacity={0.3} />
+            </motion.div>
+            <h2 data-testid="future-heading" className="text-4xl md:text-5xl font-serif text-foreground mb-3">Things We'll Do Together</h2>
+            <p style={{ ...HandwrittenFont, fontSize: "1.3rem" }} className="text-foreground/55 italic">everything we're saving for later...</p>
+            <div className="flex justify-center mt-4"><DoodleWave width={110} opacity={0.28} /></div>
+          </motion.div>
+
+          <div className="border-t border-primary/15 mb-10" />
           <div className="flex flex-col divide-y divide-primary/10">
             {dreams.map((dream, idx) => (
-              <DreamCard
-                key={idx}
-                text={dream.text}
-                doodle={dream.doodle}
-                delay={idx * 0.12}
-              />
+              <DreamCard key={idx} text={dream.text} doodle={dream.doodle} delay={idx * 0.12} />
             ))}
           </div>
         </div>
@@ -480,46 +361,18 @@ export default function App() {
 
       {/* ── FOOTER ───────────────────────────── */}
       <section className="relative h-[80vh] flex flex-col items-center justify-center px-6 text-center z-10">
-        {/* corner doodles */}
-        <div className="absolute top-12 left-10 text-foreground">
-          <DoodleSprig size={44} opacity={0.18} />
-        </div>
-        <div className="absolute top-12 right-10 text-foreground">
-          <DoodleSprig size={44} opacity={0.18} />
-        </div>
+        <div className="absolute top-12 left-10 text-foreground"><DoodleSprig size={44} opacity={0.18} /></div>
+        <div className="absolute top-12 right-10 text-foreground"><DoodleSprig size={44} opacity={0.18} /></div>
 
-        <motion.div
-          initial={{ opacity: 0, scale: 0.94 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 1.4 }}
-          className="max-w-2xl space-y-8 flex flex-col items-center"
-        >
-          <motion.div
-            className="text-foreground"
-            animate={{ y: [0, -5, 0] }}
-            transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-          >
+        <motion.div initial={{ opacity: 0, scale: 0.94 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true, margin: "-80px" }} transition={{ duration: 1.4 }} className="max-w-2xl space-y-8 flex flex-col items-center">
+          <motion.div className="text-foreground" animate={{ y: [0, -5, 0] }} transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}>
             <DoodleHeart size={40} opacity={0.4} />
           </motion.div>
-
-          <h2
-            data-testid="closing-text"
-            className="text-3xl md:text-4xl lg:text-5xl font-serif text-foreground/90 leading-relaxed"
-          >
+          <h2 data-testid="closing-text" className="text-3xl md:text-4xl lg:text-5xl font-serif text-foreground/90 leading-relaxed">
             Until then, you're always with me.
           </h2>
-
-          <p
-            style={{ ...HandwrittenFont, fontSize: "1.4rem" }}
-            className="text-foreground/50"
-          >
-            saving all of these for us
-          </p>
-
-          <div className="flex justify-center">
-            <DoodleUnderline width={140} opacity={0.25} />
-          </div>
+          <p style={{ ...HandwrittenFont, fontSize: "1.4rem" }} className="text-foreground/50">saving all of these for us</p>
+          <div className="flex justify-center"><DoodleUnderline width={140} opacity={0.25} /></div>
         </motion.div>
       </section>
 
