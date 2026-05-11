@@ -146,54 +146,6 @@ const MissOMeter = () => {
   return (
     <div className="relative w-full flex flex-col items-center gap-8">
 
-      {/* ── Sketch decorations ── */}
-
-      {/* Top-left: running couple */}
-      <motion.div
-        key={`run-${bounceKey}`}
-        className="absolute -left-4 sm:-left-16 top-0 pointer-events-none"
-        initial={{ opacity: 0.55, y: 0, rotate: 0 }}
-        animate={bounceKey > 0 ? bounceAnim : { opacity: 0.55 }}
-        style={{ width: 110 }}
-      >
-        <img src={sketchRunning} alt="" className="w-full h-auto" style={{ mixBlendMode: "multiply", opacity: 0.55 }} />
-      </motion.div>
-
-      {/* Top-right: hugging couple */}
-      <motion.div
-        key={`hug-${bounceKey}`}
-        className="absolute -right-4 sm:-right-14 top-0 pointer-events-none"
-        initial={{ opacity: 0.55, y: 0, rotate: 0 }}
-        animate={bounceKey > 0 ? { ...bounceAnim, rotate: [0, 6, -6, 4, -4, 0] } : { opacity: 0.55 }}
-        style={{ width: 95 }}
-      >
-        <img src={sketchHug} alt="" className="w-full h-auto" style={{ mixBlendMode: "multiply", opacity: 0.55 }} />
-      </motion.div>
-
-      {/* Bottom-left: hearts */}
-      <motion.div
-        key={`hearts-${bounceKey}`}
-        className="absolute -left-6 sm:-left-20 bottom-0 pointer-events-none"
-        initial={{ opacity: 0.45, y: 0 }}
-        animate={bounceKey > 0 ? { ...bounceAnim, rotate: [0, -10, 8, -5, 0] } : { opacity: 0.45 }}
-        style={{ width: 90 }}
-      >
-        <img src={sketchHearts} alt="" className="w-full h-auto" style={{ mixBlendMode: "multiply", opacity: 0.45 }} />
-      </motion.div>
-
-      {/* Bottom-right: flowers */}
-      <motion.div
-        key={`flowers-${bounceKey}`}
-        className="absolute -right-6 sm:-right-20 bottom-0 pointer-events-none"
-        initial={{ opacity: 0.45, y: 0 }}
-        animate={bounceKey > 0 ? { ...bounceAnim, rotate: [0, 8, -6, 4, 0] } : { opacity: 0.45 }}
-        style={{ width: 100 }}
-      >
-        <img src={sketchFlowers} alt="" className="w-full h-auto" style={{ mixBlendMode: "multiply", opacity: 0.45 }} />
-      </motion.div>
-
-      {/* ── Content ── */}
-
       {/* Header */}
       <div className="text-center space-y-1">
         <p style={{ ...HandwrittenFont, fontSize: "1.1rem" }} className="text-foreground/40 tracking-wide">
@@ -471,6 +423,46 @@ export default function App() {
             transition={{ duration: Math.random() * 10 + 12, repeat: Infinity, ease: "linear" }}
           />
         ))}
+      </div>
+
+      {/* ── Sketch illustration background decorations ── */}
+      <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
+        {/* Running couple — upper right (white bg, blends cleanly) */}
+        <motion.img
+          src={sketchRunning}
+          alt=""
+          className="absolute"
+          style={{ right: "2%", top: "7%", width: 170, mixBlendMode: "multiply", opacity: 0.22 }}
+          animate={{ y: [0, -10, 0], rotate: [0, 1.5, -1.5, 0] }}
+          transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
+        />
+        {/* Hugging couple — mid left (white bg, blends cleanly) */}
+        <motion.img
+          src={sketchHug}
+          alt=""
+          className="absolute"
+          style={{ left: "1%", top: "38%", width: 140, mixBlendMode: "multiply", opacity: 0.22 }}
+          animate={{ y: [0, -8, 0], rotate: [0, -2, 2, 0] }}
+          transition={{ duration: 11, repeat: Infinity, ease: "easeInOut", delay: 2 }}
+        />
+        {/* Running couple — mid right (second instance, lower) */}
+        <motion.img
+          src={sketchRunning}
+          alt=""
+          className="absolute"
+          style={{ right: "3%", top: "62%", width: 130, mixBlendMode: "multiply", opacity: 0.14 }}
+          animate={{ y: [0, -10, 0], rotate: [0, -1.5, 1.5, 0] }}
+          transition={{ duration: 12, repeat: Infinity, ease: "easeInOut", delay: 4 }}
+        />
+        {/* Hugging couple — lower left (second instance) */}
+        <motion.img
+          src={sketchHug}
+          alt=""
+          className="absolute"
+          style={{ left: "2%", top: "78%", width: 120, mixBlendMode: "multiply", opacity: 0.15 }}
+          animate={{ y: [0, -7, 0], rotate: [0, 2, -2, 0] }}
+          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut", delay: 5 }}
+        />
       </div>
 
       {/* ── HERO ─────────────────────────────── */}
