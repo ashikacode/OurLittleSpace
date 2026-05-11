@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Toaster } from "@/components/ui/toaster";
 
@@ -79,6 +79,82 @@ const DoodleSmallHeart = ({ size = 18, opacity = 0.5 }: { size?: number; opacity
     <path d="M9 15 C9 15 2 10 2 6 C2 3.5 3.8 2 6 2 C7.5 2 8.5 2.8 9 4 C9.5 2.8 10.5 2 12 2 C14.2 2 16 3.5 16 6 C16 10 9 15 9 15Z" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
   </svg>
 );
+
+/* ---------- Miss-O-Meter ---------- */
+
+const missResponses = [
+  "too much",
+  "illegal amounts",
+  "currently dramatic",
+  "crying in long distance",
+  "come back immediately",
+];
+
+const MissOMeter = () => {
+  const [result, setResult] = useState<string | null>(null);
+  const [spinning, setSpinning] = useState(false);
+
+  const generate = useCallback(() => {
+    if (spinning) return;
+    setSpinning(true);
+    setResult(null);
+    setTimeout(() => {
+      const pick = missResponses[Math.floor(Math.random() * missResponses.length)];
+      setResult(pick);
+      setSpinning(false);
+    }, 600);
+  }, [spinning]);
+
+  return (
+    <div className="flex flex-col items-center gap-6">
+      <p className="font-serif text-2xl md:text-3xl text-foreground/80 text-center">
+        How much does Ashu miss you today?
+      </p>
+
+      <motion.button
+        data-testid="miss-o-meter-button"
+        onClick={generate}
+        whileHover={{ scale: 1.06 }}
+        whileTap={{ scale: 0.95 }}
+        className="relative px-8 py-3 rounded-full font-serif text-lg text-foreground/80 cursor-pointer select-none"
+        style={{
+          background: "rgba(164,195,178,0.25)",
+          border: "1.5px solid rgba(107,144,128,0.35)",
+          boxShadow: "0 2px 12px -4px rgba(30,60,50,0.12)",
+        }}
+      >
+        <span style={{ ...HandwrittenFont, fontSize: "1.3rem" }}>
+          {spinning ? "thinking..." : "find out"}
+        </span>
+      </motion.button>
+
+      <AnimatePresence mode="wait">
+        {result && !spinning && (
+          <motion.div
+            key={result}
+            initial={{ opacity: 0, y: 12, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.9 }}
+            transition={{ duration: 0.4, ease: "easeOut" }}
+            className="flex flex-col items-center gap-2"
+          >
+            <p
+              style={{ ...HandwrittenFont, fontSize: "2.2rem" }}
+              className="text-foreground font-semibold text-center"
+            >
+              {result}
+            </p>
+            <div className="flex gap-2 text-foreground">
+              <DoodleSmallHeart size={16} opacity={0.5} />
+              <DoodleSmallHeart size={12} opacity={0.35} />
+              <DoodleSmallHeart size={16} opacity={0.5} />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
 
 /* ---------- Polaroid photo card ---------- */
 
@@ -222,14 +298,14 @@ export default function App() {
   ];
 
   const photos = [
-    { src: photo1, caption: "us :)", rotation: -4 },
+    { src: photo1, caption: "our weird photobooth expedition", rotation: -4 },
     { src: photo2, caption: "sunny day", rotation: 3 },
     { src: photo3, caption: "our faces lol", rotation: -2 },
     { src: photo4, caption: "him", rotation: 5 },
     { src: photo5, caption: "cold & happy", rotation: -5 },
     { src: photo6, caption: "sunshine", rotation: 2 },
     { src: photo7, caption: "cozy", rotation: -3 },
-    { src: photo8, caption: "us at home", rotation: 4 },
+    { src: photo8, caption: "us being crazy", rotation: 4 },
   ];
 
   return (
@@ -283,6 +359,23 @@ export default function App() {
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2.8, duration: 1 }} className="absolute bottom-10 flex flex-col items-center gap-2 text-foreground/35">
           <p style={{ ...HandwrittenFont, fontSize: "1.05rem" }}>scroll softly</p>
           <motion.div animate={{ y: [0, 8, 0] }} transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }} className="w-[1px] h-10 bg-gradient-to-b from-foreground/35 to-transparent" />
+        </motion.div>
+      </section>
+
+      {/* ── MISS-O-METER ─────────────────────── */}
+      <section className="relative py-20 px-6 z-10 flex justify-center">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: 1 }}
+          className="w-full max-w-lg rounded-2xl px-8 py-10 text-center"
+          style={{
+            background: "rgba(204,227,222,0.3)",
+            border: "1.5px dashed rgba(107,144,128,0.35)",
+          }}
+        >
+          <MissOMeter />
         </motion.div>
       </section>
 
