@@ -2,6 +2,11 @@ import React, { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Toaster } from "@/components/ui/toaster";
 
+import sketchFlowers from "@assets/image_1778513520556.png";
+import sketchHearts from "@assets/image_1778513539652.png";
+import sketchHug from "@assets/image_1778513562487.png";
+import sketchRunning from "@assets/image_1778513577027.png";
+
 import photo1 from "@assets/image_1778512778050.png";
 import photo2 from "@assets/image_1778512804201.png";
 import photo3 from "@assets/image_1778512824989.png";
@@ -114,12 +119,14 @@ const MissOMeter = () => {
   const [spinning, setSpinning] = useState(false);
   const [burstKey, setBurstKey] = useState(0);
   const [showBurst, setShowBurst] = useState(false);
+  const [bounceKey, setBounceKey] = useState(0);
 
   const generate = useCallback(() => {
     if (spinning) return;
     setSpinning(true);
     setResult(null);
     setShowBurst(false);
+    setBounceKey(k => k + 1);
     setTimeout(() => {
       const pick = missResponses[Math.floor(Math.random() * missResponses.length)];
       setResult(pick);
@@ -130,8 +137,62 @@ const MissOMeter = () => {
     }, 700);
   }, [spinning]);
 
+  const bounceAnim = {
+    y: [0, -22, 0, -12, 0, -6, 0],
+    rotate: [0, -6, 6, -4, 4, 0],
+    transition: { duration: 0.8, ease: "easeOut" },
+  };
+
   return (
-    <div className="flex flex-col items-center gap-8 w-full">
+    <div className="relative w-full flex flex-col items-center gap-8">
+
+      {/* ── Sketch decorations ── */}
+
+      {/* Top-left: running couple */}
+      <motion.div
+        key={`run-${bounceKey}`}
+        className="absolute -left-4 sm:-left-16 top-0 pointer-events-none"
+        initial={{ opacity: 0.55, y: 0, rotate: 0 }}
+        animate={bounceKey > 0 ? bounceAnim : { opacity: 0.55 }}
+        style={{ width: 110 }}
+      >
+        <img src={sketchRunning} alt="" className="w-full h-auto" style={{ mixBlendMode: "multiply", opacity: 0.55 }} />
+      </motion.div>
+
+      {/* Top-right: hugging couple */}
+      <motion.div
+        key={`hug-${bounceKey}`}
+        className="absolute -right-4 sm:-right-14 top-0 pointer-events-none"
+        initial={{ opacity: 0.55, y: 0, rotate: 0 }}
+        animate={bounceKey > 0 ? { ...bounceAnim, rotate: [0, 6, -6, 4, -4, 0] } : { opacity: 0.55 }}
+        style={{ width: 95 }}
+      >
+        <img src={sketchHug} alt="" className="w-full h-auto" style={{ mixBlendMode: "multiply", opacity: 0.55 }} />
+      </motion.div>
+
+      {/* Bottom-left: hearts */}
+      <motion.div
+        key={`hearts-${bounceKey}`}
+        className="absolute -left-6 sm:-left-20 bottom-0 pointer-events-none"
+        initial={{ opacity: 0.45, y: 0 }}
+        animate={bounceKey > 0 ? { ...bounceAnim, rotate: [0, -10, 8, -5, 0] } : { opacity: 0.45 }}
+        style={{ width: 90 }}
+      >
+        <img src={sketchHearts} alt="" className="w-full h-auto" style={{ mixBlendMode: "multiply", opacity: 0.45 }} />
+      </motion.div>
+
+      {/* Bottom-right: flowers */}
+      <motion.div
+        key={`flowers-${bounceKey}`}
+        className="absolute -right-6 sm:-right-20 bottom-0 pointer-events-none"
+        initial={{ opacity: 0.45, y: 0 }}
+        animate={bounceKey > 0 ? { ...bounceAnim, rotate: [0, 8, -6, 4, 0] } : { opacity: 0.45 }}
+        style={{ width: 100 }}
+      >
+        <img src={sketchFlowers} alt="" className="w-full h-auto" style={{ mixBlendMode: "multiply", opacity: 0.45 }} />
+      </motion.div>
+
+      {/* ── Content ── */}
 
       {/* Header */}
       <div className="text-center space-y-1">
@@ -143,10 +204,8 @@ const MissOMeter = () => {
         </h3>
       </div>
 
-      {/* Big heart button area */}
+      {/* Big round tap button */}
       <div className="relative flex items-center justify-center">
-
-        {/* Heart burst particles */}
         {showBurst && (
           <div className="absolute inset-0 pointer-events-none">
             {[...Array(8)].map((_, i) => (
@@ -155,37 +214,39 @@ const MissOMeter = () => {
           </div>
         )}
 
-        {/* The button itself — big wobbly heart shape */}
         <motion.button
           data-testid="miss-o-meter-button"
           onClick={generate}
           whileHover={{ scale: 1.08 }}
-          whileTap={{ scale: 0.92 }}
+          whileTap={{ scale: 0.9, rotate: -4 }}
           animate={spinning ? {
-            rotate: [0, -8, 8, -6, 6, 0],
-            transition: { duration: 0.6, ease: "easeInOut" }
+            rotate: [0, -10, 10, -7, 7, -4, 4, 0],
+            y: [0, -8, 0],
+            transition: { duration: 0.65, ease: "easeInOut" },
           } : {}}
           className="relative flex flex-col items-center justify-center cursor-pointer select-none rounded-full"
           style={{
-            width: 130,
-            height: 130,
-            background: "linear-gradient(135deg, rgba(164,195,178,0.4) 0%, rgba(204,227,222,0.5) 100%)",
+            width: 136,
+            height: 136,
+            background: "linear-gradient(135deg, rgba(164,195,178,0.45) 0%, rgba(204,227,222,0.55) 100%)",
             border: "2px solid rgba(107,144,128,0.3)",
-            boxShadow: "0 8px 24px -6px rgba(107,144,128,0.25), inset 0 1px 0 rgba(255,255,255,0.6)",
+            boxShadow: "0 8px 28px -6px rgba(107,144,128,0.28), inset 0 1px 0 rgba(255,255,255,0.65)",
           }}
         >
-          {/* Inner doodle heart */}
           <motion.div
-            animate={!spinning ? { scale: [1, 1.12, 1], transition: { duration: 2, repeat: Infinity, ease: "easeInOut" } } : {}}
+            animate={!spinning ? {
+              scale: [1, 1.14, 1],
+              transition: { duration: 2.2, repeat: Infinity, ease: "easeInOut" },
+            } : {}}
           >
-            <svg width="48" height="44" viewBox="0 0 48 44" fill="none" style={{ opacity: 0.55 }}>
+            <svg width="48" height="44" viewBox="0 0 48 44" fill="none" style={{ opacity: 0.6 }}>
               <path
                 d="M24 40 C24 40 4 28 4 16 C4 10 8 6 13 6 C17 6 21 8.5 24 13 C27 8.5 31 6 35 6 C40 6 44 10 44 16 C44 28 24 40 24 40Z"
                 stroke="hsl(var(--primary))"
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                fill="rgba(107,144,128,0.15)"
+                fill="rgba(107,144,128,0.18)"
               />
             </svg>
           </motion.div>
@@ -195,12 +256,12 @@ const MissOMeter = () => {
         </motion.button>
       </div>
 
-      {/* Result reveal */}
+      {/* Result */}
       <AnimatePresence mode="wait">
         {result && !spinning && (
           <motion.div
             key={result.text}
-            initial={{ opacity: 0, y: 16, scale: 0.88, rotate: -1 }}
+            initial={{ opacity: 0, y: 18, scale: 0.85, rotate: -2 }}
             animate={{ opacity: 1, y: 0, scale: 1, rotate: 0 }}
             exit={{ opacity: 0, y: -10, scale: 0.9 }}
             transition={{ duration: 0.45, ease: "easeOut" }}
@@ -212,9 +273,7 @@ const MissOMeter = () => {
               minWidth: 220,
             }}
           >
-            {/* tape */}
             <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-10 h-5 rounded-sm opacity-50" style={{ background: "rgba(164,195,178,0.6)" }} />
-
             <p style={{ ...HandwrittenFont, fontSize: "2rem" }} className="text-foreground font-semibold text-center leading-tight">
               {result.text}
             </p>
@@ -448,15 +507,15 @@ export default function App() {
       </section>
 
       {/* ── MISS-O-METER ─────────────────────── */}
-      <section className="relative py-20 px-6 z-10 flex justify-center">
+      <section className="relative py-20 px-6 z-10 flex justify-center overflow-visible">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-60px" }}
           transition={{ duration: 1 }}
-          className="w-full max-w-lg rounded-2xl px-8 py-10 text-center"
+          className="w-full max-w-lg rounded-2xl px-16 py-12 text-center overflow-visible"
           style={{
-            background: "rgba(204,227,222,0.3)",
+            background: "rgba(204,227,222,0.28)",
             border: "1.5px dashed rgba(107,144,128,0.35)",
           }}
         >
