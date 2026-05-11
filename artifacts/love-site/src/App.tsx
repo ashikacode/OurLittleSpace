@@ -89,10 +89,10 @@ const DreamCard = ({ icon: Icon, text, delay }: { icon: any; text: string; delay
 
 export default function App() {
   const notes = [
-    { text: "The way you calm me down", color: "bg-[#fef9c3]", rotation: -3 }, // soft yellow
-    { text: "How you still call to check on me", color: "bg-[#fce7f3]", rotation: 4 }, // blush pink
-    { text: "Your getting sleepy with me even though it annoys me I love it", color: "bg-[#d1fae5]", rotation: -2 }, // mint green
-    { text: "How safe you feel to me", color: "bg-[#ede9fe]", rotation: 5 }, // lavender
+    { text: "The way you calm me down", color: "bg-[#cce3de]", rotation: -3 },
+    { text: "How you still call to check on me", color: "bg-[#f6fff8]", rotation: 4 },
+    { text: "Your getting sleepy with me even though it annoys me I love it", color: "bg-[#a4c3b2]", rotation: -2 },
+    { text: "How safe you feel to me", color: "bg-[#cce3de]", rotation: 5 },
   ];
 
   const dreams = [
